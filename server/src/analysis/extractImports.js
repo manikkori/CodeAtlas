@@ -1,3 +1,4 @@
+import { computeAstComplexity } from './complexity.js';
 import {
   extractLiteralString,
   getLoc,
@@ -159,6 +160,7 @@ export function extractImports(parsedFiles, allFilePaths) {
   }
 
   for (const pf of parsedFiles) {
+    const complexity = computeAstComplexity(pf.ast);
     const fileNode = makeNode({
       id: makeNodeId('file', pf.path, 1),
       type: 'file',
@@ -170,6 +172,7 @@ export function extractImports(parsedFiles, allFilePaths) {
         language: pf.language,
         lineCount: pf.lineCount,
         size: pf.size,
+        complexity,
       },
     });
     nodes.push(fileNode);

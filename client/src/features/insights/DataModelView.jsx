@@ -1,0 +1,246 @@
+import { useMemo, useState } from 'react';
+import dagre from '@dagrejs/dagre';
+import {
+  Background,
+  Controls,
+  MarkerType,
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { Database, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import ErTableNode, { ER_NODE_WIDTH, getErNodeHeight } from './ErTableNode';
+
+const NODE_TYPES = {
+  erTable: ErTableNode,
+};
+
+function DataModelInner({
+  graph,
+  loadingGraph,
+  graphError,
+  analyzing,
+  onRunAnalysis,
+  onOpenInFiles,
+}) {
+  const reducedMotion = useReducedMotion();
+  const [selectedModelId, setSelectedModelId] = useState('');
+
+  const { rfNodes, rfEdges, modelCount, refCount } = useMemo(() => {
+    const nodes = graph?.nodes || [];
+    const edges = graph?.edges || [];
+    const models = nodes.filter((n) => n.type === 'model');
+
+    if (models.length === 0) {
+      return { rfNodes: [], rfEdges: [], modelCount: 0, refCount: 0 };
+    }
+
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    const collectionByModel = new Map();
+    for (const edge of edges) {
+      if (edge.type === 'queries') {
+        const coll = nodeMap.get(edge.to);
+        if (coll) collectionByModel.set(edge.from, coll.label);
+      }
+    }
+
+    const modelByName = new Map();
+    for (const m of models) {
+      modelByName.set(m.label, m);
+      if (m.meta?.modelName) modelByName.set(m.meta.modelName, m);
+    }
+
+    const refEdges = [];
+    for (const m of models) {
+      for (const refItem of m.meta?.refs || []) {
+        const target = modelByName.get(refItem.targetModel);
+        if (!target) continue;
+        refEdges.push({
+          id: `er-ref:${m.id}.${refItem.field}->${target.id}`,
+          source: m.id,
+          target: target.id,
+          field: refItem.field,
+          targetName: target.label,
+        });
+      }
+    }
+
+    const g = new dagre.graphlib.Graph();
+    g.setGraph({ rankdir: 'LR', nodesep: 55, ranksep: 120 });
+    g.setDefaultEdgeLabel(() => ({}));
+
+    for (const m of models) {
+      g.setNode(m.id, {
+        width: ER_NODE_WIDTH,
+        height: getErNodeHeight(m.meta?.fields || []),
+      });
+    }
+    for (const e of refEdges) {
+      g.setEdge(e.source, e.target);
+    }
+    dagre.layout(g);
+
+    const nextNodes = models.map((m) => {
+      const pos = g.node(m.id);
+      const height = getErNodeHeight(m.meta?.fields || []);
+      return {
+        id: m.id,
+        type: 'erTable',
+        position: {
+          x: (pos?.x ?? 0) - ER_NODE_WIDTH / 2,
+          y: (pos?.y ?? 0) - height / 2,
+        },
+        data: {
+          model: m,
+          collectionName: collectionByModel.get(m.id) || '',
+          isSelected: m.id === selectedModelId,
+          onOpenFile: onOpenInFiles,
+        },
+      };
+    });
+
+    const nextEdges = refEdges.map((re) => ({
+      id: re.id,
+      source: re.source,
+      target: re.target,
+      type: 'smoothstep',
+      animated: !reducedMotion,
+      label: `${re.field} -> ${re.targetName}`,
+      labelStyle: {
+        fill: '#E4E4E7',
+        fontFamily: 'JetBrains Mono, monospace',
+        fontSize: 11,
+      },
+      labelBgStyle: {
+        fill: '#0E1017',
+        fillOpacity: 0.92,
+      },
+      labelBgPadding: [6, 3],
+      labelBgBorderRadius: 6,
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        color: '#22D3EE',
+        width: 16,
+        height: 16,
+      },
+      style: {
+        stroke: '#22D3EE',
+        strokeWidth: 2,
+      },
+    }));
+
+    return {
+      rfNodes: nextNodes,
+      rfEdges: nextEdges,
+      modelCount: models.length,
+      refCount: refEdges.length,
+    };
+  }, [graph, selectedModelId, reducedMotion, onOpenInFiles]);
+
+  if (loadingGraph) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <span>Building data model ER diagram...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!graph) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+          <h2 className="mt-3 text-base font-semibold text-white">
+            {graphError ? 'Unable to load graph' : 'Analyze project first'}
+          </h2>
+          <p className="mt-1.5 text-sm text-zinc-400">
+            {graphError || 'Run static analysis to inspect Mongoose schemas and ref relations.'}
+          </p>
+          <button
+            type="button"
+            disabled={analyzing}
+            onClick={onRunAnalysis}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white"
+          >
+            {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            Run analysis
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (modelCount === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+          <Database className="mx-auto h-7 w-7 text-[#FB7185]" />
+          <h2 className="mt-3 text-base font-semibold text-white">
+            No Mongoose schemas detected
+          </h2>
+          <p className="mt-1.5 text-sm text-zinc-400">
+            Models created with <code className="font-mono text-zinc-200">new Schema(...)</code>{' '}
+            and <code className="font-mono text-zinc-200">mongoose.model(...)</code> appear here as ER tables.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
+      <div className="flex items-center justify-between border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2 text-xs">
+        <div className="flex items-center gap-2 text-zinc-300">
+          <Database className="h-4 w-4 text-[#FB7185]" />
+          <span className="font-medium text-white">Mongoose ER Diagram</span>
+        </div>
+        <div className="flex items-center gap-3 font-mono text-zinc-400">
+          <span>{modelCount} models</span>
+          <span className="text-zinc-600">|</span>
+          <span className="text-[#22D3EE]">{refCount} ref relations</span>
+        </div>
+      </div>
+
+      <div className="relative min-h-0 flex-1">
+        <ReactFlow
+          nodes={rfNodes}
+          edges={rfEdges}
+          nodeTypes={NODE_TYPES}
+          fitView
+          fitViewOptions={{ padding: 0.25 }}
+          minZoom={0.2}
+          maxZoom={2}
+          nodesConnectable={false}
+          onNodeClick={(_evt, rfNode) => setSelectedModelId(rfNode.id)}
+          onPaneClick={() => setSelectedModelId('')}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background color="rgba(255, 255, 255, 0.07)" gap={22} size={1} />
+          <Controls showInteractive={false} />
+          <MiniMap
+            pannable
+            zoomable
+            nodeColor={() => '#FB7185'}
+            maskColor="rgba(9, 10, 15, 0.72)"
+          />
+        </ReactFlow>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Phase 6b Data Model ER view.
+ */
+export default function DataModelView(props) {
+  return (
+    <ReactFlowProvider>
+      <DataModelInner {...props} />
+    </ReactFlowProvider>
+  );
+}

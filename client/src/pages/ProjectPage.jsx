@@ -17,12 +17,15 @@ import {
   PanelLeftOpen,
   Radar,
   Route,
-  Sparkles,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import ArchitectureView from '../features/architecture/ArchitectureView';
 import AskView from '../features/ask/AskView';
 import FlowsView from '../features/flows/FlowsView';
+import ApiMapView from '../features/insights/ApiMapView';
+import BlastRadiusView from '../features/insights/BlastRadiusView';
+import DataModelView from '../features/insights/DataModelView';
+import HealthView from '../features/insights/HealthView';
 import OverviewTab from '../features/overview/OverviewTab';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
@@ -34,10 +37,10 @@ const VIEW_TABS = [
   { id: 'architecture', label: 'Architecture', icon: Network, active: true },
   { id: 'flows', label: 'Flows', icon: GitMerge, active: true },
   { id: 'ask', label: 'Ask AI', icon: MessageSquareText, active: true },
-  { id: 'blast', label: 'Blast radius', icon: Radar, active: false },
-  { id: 'data-model', label: 'Data model', icon: Database, active: false },
-  { id: 'api-map', label: 'API map', icon: Route, active: false },
-  { id: 'health', label: 'Health', icon: Activity, active: false },
+  { id: 'blast', label: 'Blast radius', icon: Radar, active: true },
+  { id: 'data-model', label: 'Data model', icon: Database, active: true },
+  { id: 'api-map', label: 'API map', icon: Route, active: true },
+  { id: 'health', label: 'Health', icon: Activity, active: true },
   { id: 'files', label: 'Files', icon: Code2, active: true },
 ];
 
@@ -432,32 +435,48 @@ export default function ProjectPage() {
         />
       )}
 
-      {!['overview', 'architecture', 'flows', 'ask', 'files'].includes(activeTab) && (
-        <div className="flex flex-1 items-center justify-center p-6">
-          <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <p className="mt-4 font-mono text-xs uppercase tracking-wider text-[#22D3EE]">
-              Coming next
-            </p>
-            <h2 className="mt-1 text-lg font-semibold text-white">
-              {VIEW_TABS.find((t) => t.id === activeTab)?.label} view
-            </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              This view is scheduled for an upcoming phase. Explore the
-              interactive lane diagram in Architecture or inspect stats and
-              flows in Overview.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveTab('architecture')}
-              className="mt-5 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF]"
-            >
-              Open Architecture map
-            </button>
-          </div>
-        </div>
+      {activeTab === 'blast' && (
+        <BlastRadiusView
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {activeTab === 'data-model' && (
+        <DataModelView
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {activeTab === 'api-map' && (
+        <ApiMapView
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {activeTab === 'health' && (
+        <HealthView
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onOpenInFiles={handleOpenFileInCode}
+        />
       )}
 
       {activeTab === 'files' && (

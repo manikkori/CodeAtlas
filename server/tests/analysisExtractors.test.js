@@ -49,6 +49,7 @@ describe('parser and individual pure analysis extractors', () => {
     expect(resolveModulePath('src/index.js', './utils', new Set(files.map((f) => f.path)))).toBe('src/utils/index.js');
     expect(res.edges).toHaveLength(2);
     expect(res.edges.every((e) => e.type === 'imports')).toBe(true);
+    expect(res.nodes[0].meta.complexity).toBeGreaterThanOrEqual(1);
   });
 
   it('extractExpress resolves cross-file mounts, router.route chains, middlewares, and controllers', () => {
