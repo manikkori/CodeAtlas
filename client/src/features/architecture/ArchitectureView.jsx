@@ -1,0 +1,550 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { AnimatePresence } from 'framer-motion';
+import {
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Filter,
+  Loader2,
+  Maximize,
+  RefreshCw,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import ArchitectureNode from './ArchitectureNode';
+import ClusterNode from './ClusterNode';
+import {
+  applyInteractionStyles,
+  buildClusteredSubgraph,
+  computeLaneLayout,
+  EDGE_TYPE_STYLES,
+  NODE_TYPE_STYLES,
+} from './graphLayout';
+import LaneHeaderNode from './LaneHeaderNode';
+import NodeDetailPanel from './NodeDetailPanel';
+
+const NODE_TYPES = {
+  architectureNode: ArchitectureNode,
+  laneHeader: LaneHeaderNode,
+  clusterNode: ClusterNode,
+};
+
+const FILTERABLE_TYPES = [
+  'page',
+  'component',
+  'api_call',
+  'route',
+  'middleware',
+  'controller',
+  'model',
+  'collection',
+];
+
+function readSavedViewport(projectId) {
+  try {
+    const raw = sessionStorage.getItem(`codeatlas:viewport:${projectId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      typeof parsed?.x === 'number' &&
+      typeof parsed?.y === 'number' &&
+      typeof parsed?.zoom === 'number'
+    ) {
+      return parsed;
+    }
+  } catch {
+    // ignore storage parse failure
+  }
+  return null;
+}
+
+function saveViewport(projectId, viewport) {
+  try {
+    sessionStorage.setItem(
+      `codeatlas:viewport:${projectId}`,
+      JSON.stringify(viewport)
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function ArchitectureMapInner({
+  projectId,
+  graph,
+  loadingGraph,
+  graphError,
+  analyzing,
+  onRunAnalysis,
+  fileCache,
+  loadingPaths,
+  errorPaths,
+  onLoadFile,
+  onOpenInFiles,
+}) {
+  const [rfInstance, setRfInstance] = useState(null);
+  const [savedViewport] = useState(() => readSavedViewport(projectId));
+
+  const [showFiles, setShowFiles] = useState(false);
+  const [activeTypes, setActiveTypes] = useState(() => new Set(FILTERABLE_TYPES));
+  const [expandedClusters, setExpandedClusters] = useState(() => new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [matchCursor, setMatchCursor] = useState(0);
+
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState(null);
+
+  const effectiveTypes = useMemo(() => {
+    const set = new Set(activeTypes);
+    if (showFiles) {
+      set.add('file');
+    } else {
+      set.delete('file');
+    }
+    return set;
+  }, [activeTypes, showFiles]);
+
+  const subgraph = useMemo(() => {
+    if (!graph) {
+      return { nodes: [], edges: [], clusteredCount: 0, totalBeforeCap: 0 };
+    }
+    return buildClusteredSubgraph(graph.nodes, graph.edges, {
+      showFiles,
+      activeTypes: effectiveTypes,
+      expandedClusters,
+    });
+  }, [graph, showFiles, effectiveTypes, expandedClusters]);
+
+  const layout = useMemo(
+    () => computeLaneLayout(subgraph.nodes, subgraph.edges),
+    [subgraph.nodes, subgraph.edges]
+  );
+
+  // Compute connected nodes & edges on hover
+  const { connectedNodeIds, connectedEdgeIds } = useMemo(() => {
+    const nodeIds = new Set();
+    const edgeIds = new Set();
+    if (!hoveredNodeId) return { connectedNodeIds: nodeIds, connectedEdgeIds: edgeIds };
+
+    nodeIds.add(hoveredNodeId);
+    for (const edge of subgraph.edges) {
+      if (edge.from === hoveredNodeId || edge.to === hoveredNodeId) {
+        edgeIds.add(edge.id);
+        nodeIds.add(edge.from);
+        nodeIds.add(edge.to);
+      }
+    }
+    return { connectedNodeIds: nodeIds, connectedEdgeIds: edgeIds };
+  }, [hoveredNodeId, subgraph.edges]);
+
+  // Search matching over visible graph nodes
+  const matchedNodes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return subgraph.nodes.filter((n) => {
+      if (n.kind === 'clusterNode') return false;
+      return (
+        n.label?.toLowerCase().includes(q) ||
+        n.file?.toLowerCase().includes(q) ||
+        n.type?.toLowerCase().includes(q) ||
+        n.meta?.path?.toLowerCase().includes(q) ||
+        n.meta?.routePath?.toLowerCase().includes(q)
+      );
+    });
+  }, [searchQuery, subgraph.nodes]);
+
+  const matchedNodeIds = useMemo(
+    () => new Set(matchedNodes.map((n) => n.id)),
+    [matchedNodes]
+  );
+
+  const { rfNodes, rfEdges } = useMemo(
+    () =>
+      applyInteractionStyles(layout, {
+        selectedNodeId,
+        hoveredNodeId,
+        matchedNodeIds,
+        connectedNodeIds,
+        connectedEdgeIds,
+      }),
+    [
+      layout,
+      selectedNodeId,
+      hoveredNodeId,
+      matchedNodeIds,
+      connectedNodeIds,
+      connectedEdgeIds,
+    ]
+  );
+
+  const zoomToNodeId = useCallback(
+    (nodeId) => {
+      if (!rfInstance || !nodeId) return;
+      const target = layout.baseNodes.find((n) => n.id === nodeId);
+      if (!target) return;
+      rfInstance.fitView({
+        nodes: [{ id: target.id }],
+        duration: 380,
+        padding: 0.45,
+        maxZoom: 1.25,
+      });
+    },
+    [rfInstance, layout.baseNodes]
+  );
+
+  // Zoom to search matches automatically when search query updates
+  useEffect(() => {
+    setMatchCursor(0);
+    if (matchedNodes.length > 0 && rfInstance) {
+      if (matchedNodes.length === 1) {
+        zoomToNodeId(matchedNodes[0].id);
+      } else {
+        rfInstance.fitView({
+          nodes: matchedNodes.slice(0, 12).map((n) => ({ id: n.id })),
+          duration: 350,
+          padding: 0.25,
+          maxZoom: 1.15,
+        });
+      }
+    }
+  }, [searchQuery, matchedNodes, rfInstance, zoomToNodeId]);
+
+  function handleCycleMatch() {
+    if (matchedNodes.length === 0) return;
+    const nextIdx = matchCursor % matchedNodes.length;
+    const target = matchedNodes[nextIdx];
+    setSelectedNodeId(target.id);
+    zoomToNodeId(target.id);
+    setMatchCursor((nextIdx + 1) % matchedNodes.length);
+  }
+
+  function handleToggleType(typeName) {
+    setActiveTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(typeName)) {
+        next.delete(typeName);
+      } else {
+        next.add(typeName);
+      }
+      return next;
+    });
+  }
+
+  function handleSelectNodeById(nodeId) {
+    setSelectedNodeId(nodeId);
+    zoomToNodeId(nodeId);
+  }
+
+  function handleNodeClick(_evt, rfNode) {
+    if (rfNode.type === 'clusterNode') {
+      const key = rfNode.data?.clusterKey;
+      if (key) {
+        setExpandedClusters((prev) => {
+          const next = new Set(prev);
+          next.add(key);
+          return next;
+        });
+      }
+      return;
+    }
+    if (rfNode.type === 'architectureNode') {
+      setSelectedNodeId(rfNode.id);
+    }
+  }
+
+  const selectedNode = useMemo(() => {
+    if (!selectedNodeId || !graph) return null;
+    return (graph.nodes || []).find((n) => n.id === selectedNodeId) || null;
+  }, [selectedNodeId, graph]);
+
+  if (loadingGraph) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <span>Building architecture map...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!graph) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+          <h2 className="mt-3 text-base font-semibold text-white">
+            {graphError ? 'Unable to load architecture graph' : 'No graph available yet'}
+          </h2>
+          <p className="mt-1.5 text-sm text-zinc-400">
+            {graphError || 'Analyze this project to map its architecture lanes.'}
+          </p>
+          <button
+            type="button"
+            disabled={analyzing}
+            onClick={onRunAnalysis}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+          >
+            {analyzing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            {analyzing ? 'Analyzing...' : 'Run analysis'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCycleMatch();
+                }
+              }}
+              placeholder="Search nodes, routes, files..."
+              aria-label="Search architecture nodes"
+              className="w-56 rounded-lg border border-white/10 bg-[#090A0F] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none sm:w-64"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear node search"
+                className="absolute top-1/2 right-2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {searchQuery.trim() && (
+            <button
+              type="button"
+              onClick={handleCycleMatch}
+              disabled={matchedNodes.length === 0}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-2.5 py-1.5 font-mono text-[11px] text-[#22D3EE] transition hover:bg-[#22D3EE]/20 disabled:opacity-50"
+            >
+              {matchedNodes.length} match{matchedNodes.length === 1 ? '' : 'es'}
+              {matchedNodes.length > 0 && <ChevronRight className="h-3 w-3" />}
+            </button>
+          )}
+
+          <div className="hidden h-5 w-px bg-white/10 lg:block" />
+
+          <div className="flex flex-wrap items-center gap-1">
+            <Filter className="mr-1 h-3.5 w-3.5 text-zinc-500" />
+            {FILTERABLE_TYPES.map((typeName) => {
+              const style = NODE_TYPE_STYLES[typeName];
+              const active = activeTypes.has(typeName);
+              return (
+                <button
+                  key={typeName}
+                  type="button"
+                  onClick={() => handleToggleType(typeName)}
+                  style={
+                    active
+                      ? {
+                          backgroundColor: style.bg,
+                          borderColor: style.border,
+                          color: style.text,
+                        }
+                      : undefined
+                  }
+                  className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+                    active
+                      ? ''
+                      : 'border-white/8 bg-white/[0.02] text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  {style.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowFiles((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              showFiles
+                ? 'border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white'
+                : 'border-white/10 bg-white/4 text-zinc-300 hover:border-white/20'
+            }`}
+          >
+            {showFiles ? (
+              <Eye className="h-3.5 w-3.5 text-[#7C5CFF]" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 text-zinc-400" />
+            )}
+            Show files
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              rfInstance?.fitView({ padding: 0.16, duration: 350 })
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white"
+          >
+            <Maximize className="h-3.5 w-3.5 text-[#22D3EE]" />
+            Fit view
+          </button>
+        </div>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative min-w-0 flex-1">
+          {subgraph.nodes.length === 0 ? (
+            <div className="flex h-full items-center justify-center p-6 text-center">
+              <div className="glass-panel max-w-sm rounded-2xl p-6">
+                <p className="text-sm font-medium text-white">
+                  No matching nodes visible
+                </p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Enable more node types or toggle &ldquo;Show files&rdquo; to inspect
+                  raw module imports.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTypes(new Set(FILTERABLE_TYPES));
+                    setShowFiles(true);
+                  }}
+                  className="mt-4 rounded-lg bg-[#7C5CFF] px-3.5 py-1.5 text-xs font-medium text-white"
+                >
+                  Reset filters
+                </button>
+              </div>
+            </div>
+          ) : (
+            <ReactFlow
+              nodes={rfNodes}
+              edges={rfEdges}
+              nodeTypes={NODE_TYPES}
+              onInit={setRfInstance}
+              defaultViewport={savedViewport || undefined}
+              fitView={!savedViewport}
+              fitViewOptions={{ padding: 0.16 }}
+              minZoom={0.12}
+              maxZoom={2}
+              onlyRenderVisibleElements
+              nodesDraggable={false}
+              nodesConnectable={false}
+              onNodeClick={handleNodeClick}
+              onPaneClick={() => setSelectedNodeId(null)}
+              onNodeMouseEnter={(_evt, rfNode) => {
+                if (rfNode.type !== 'laneHeader') {
+                  setHoveredNodeId(rfNode.id);
+                }
+              }}
+              onNodeMouseLeave={() => setHoveredNodeId(null)}
+              onMoveEnd={(_evt, viewport) => saveViewport(projectId, viewport)}
+              proOptions={{ hideAttribution: true }}
+            >
+              <Background
+                color="rgba(255, 255, 255, 0.08)"
+                gap={22}
+                size={1}
+              />
+              <Controls showInteractive={false} />
+              <MiniMap
+                pannable
+                zoomable
+                nodeColor={(rfNode) => {
+                  if (rfNode.type === 'laneHeader') return 'transparent';
+                  if (rfNode.type === 'clusterNode') return '#7C5CFF';
+                  const type = rfNode.data?.node?.type;
+                  return NODE_TYPE_STYLES[type]?.color || '#64748B';
+                }}
+                maskColor="rgba(9, 10, 15, 0.72)"
+              />
+            </ReactFlow>
+          )}
+
+          {subgraph.clusteredCount > 0 && (
+            <div className="glass-panel pointer-events-auto absolute top-3 left-3 flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs text-zinc-300">
+              <span>
+                Showing {subgraph.nodes.length} of {subgraph.totalBeforeCap} nodes
+                ({subgraph.clusteredCount} collapsed clusters — click a cluster to
+                expand)
+              </span>
+              {expandedClusters.size > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setExpandedClusters(new Set())}
+                  className="text-[#22D3EE] hover:underline"
+                >
+                  Collapse all
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="glass-panel pointer-events-none absolute bottom-3 left-14 hidden items-center gap-3 rounded-xl px-3 py-1.5 text-[11px] text-zinc-400 xl:flex">
+            {Object.entries(EDGE_TYPE_STYLES).map(([key, cfg]) => (
+              <span key={key} className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block h-0.5 w-3.5"
+                  style={{
+                    backgroundColor: cfg.stroke,
+                  }}
+                />
+                <span>{cfg.label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {selectedNode && (
+            <NodeDetailPanel
+              node={selectedNode}
+              graph={graph}
+              fileCache={fileCache}
+              loadingPaths={loadingPaths}
+              errorPaths={errorPaths}
+              onLoadFile={onLoadFile}
+              onSelectNode={handleSelectNodeById}
+              onClose={() => setSelectedNodeId(null)}
+              onOpenInFiles={onOpenInFiles}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Phase 3 interactive Architecture Map wrapped in ReactFlowProvider.
+ */
+export default function ArchitectureView(props) {
+  return (
+    <ReactFlowProvider>
+      <ArchitectureMapInner {...props} />
+    </ReactFlowProvider>
+  );
+}

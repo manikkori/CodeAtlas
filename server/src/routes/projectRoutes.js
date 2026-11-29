@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import multer from 'multer';
 import {
+  analyzeProject,
   createProject,
   deleteProject,
+  getGraph,
   getProject,
   getProjectFile,
   getProjectTree,
@@ -37,5 +39,7 @@ router.get('/:id', asyncHandler(getProject));
 router.delete('/:id', asyncHandler(deleteProject));
 router.get('/:id/tree', asyncHandler(getProjectTree));
 router.get('/:id/file', asyncHandler(getProjectFile));
+router.post('/:id/analyze', asyncHandler(analyzeProject));
+router.get('/:id/graph', asyncHandler(getGraph));
 
 export default router;

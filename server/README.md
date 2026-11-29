@@ -39,3 +39,7 @@ Create a **Web Service** on Render pointing to this repository with **Root Direc
 | `CLERK_SECRET_KEY` | Clerk Secret Key (`sk_live_...` or `sk_test_...`) | `sk_test_...` |
 
 > Note: Render free-tier services sleep after inactivity. The client automatically shows a "Server is waking up" banner and retries timed-out requests.
+
+### Troubleshooting
+
+- **`Error: Cannot find module '/opt/render/project/src/src/server.js'`**: Render is running from the repository root instead of `server/`. Set **Root Directory** to `server` in Render **Settings -> Build & Deploy** (or set Build Command to `npm --prefix server install` and Start Command to `node server/src/server.js`).

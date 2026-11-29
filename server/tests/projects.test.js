@@ -11,12 +11,14 @@ vi.mock('@clerk/express', () => ({
 }));
 
 const { createApp } = await import('../src/app.js');
+const { Graph } = await import('../src/models/Graph.js');
 const { Project } = await import('../src/models/Project.js');
 const { ProjectFile } = await import('../src/models/ProjectFile.js');
 
 function makeInMemoryStores() {
   const projects = [];
   const files = [];
+  const graphs = [];
 
   vi.spyOn(Project, 'countDocuments').mockImplementation(async ({ ownerId }) => {
     return projects.filter((p) => p.ownerId === ownerId).length;
@@ -50,6 +52,20 @@ function makeInMemoryStores() {
     lean: async () => projects.find((p) => String(p._id) === String(id)) || null,
   }));
 
+  vi.spyOn(Project, 'updateOne').mockImplementation(async ({ _id }, { $set }) => {
+    const found = projects.find((p) => String(p._id) === String(_id));
+    if (found && $set) Object.assign(found, $set);
+    return { modifiedCount: found ? 1 : 0 };
+  });
+
+  vi.spyOn(Project, 'findByIdAndUpdate').mockImplementation((id, { $set }) => ({
+    lean: async () => {
+      const found = projects.find((p) => String(p._id) === String(id));
+      if (found && $set) Object.assign(found, $set);
+      return found ? { ...found } : null;
+    },
+  }));
+
   vi.spyOn(Project, 'deleteOne').mockImplementation(async ({ _id }) => {
     const idx = projects.findIndex((p) => String(p._id) === String(_id));
     if (idx !== -1) projects.splice(idx, 1);
@@ -68,15 +84,25 @@ function makeInMemoryStores() {
       .filter((f) => String(f.projectId) === String(projectId))
       .sort((a, b) => a.path.localeCompare(b.path));
     return {
-      select: () => ({
+      select: (fields = '') => ({
         sort: () => ({
           lean: async () =>
-            matched.map(({ path, language, size, lineCount }) => ({
-              path,
-              language,
-              size,
-              lineCount,
-            })),
+            matched.map((f) =>
+              fields.includes('content')
+                ? {
+                    path: f.path,
+                    language: f.language,
+                    size: f.size,
+                    lineCount: f.lineCount,
+                    content: f.content,
+                  }
+                : {
+                    path: f.path,
+                    language: f.language,
+                    size: f.size,
+                    lineCount: f.lineCount,
+                  }
+            ),
         }),
       }),
     };
@@ -100,7 +126,42 @@ function makeInMemoryStores() {
     return { deletedCount: 1 };
   });
 
-  return { projects, files };
+  vi.spyOn(Graph, 'findOneAndUpdate').mockImplementation(
+    ({ projectId }, { $set, $inc }) => ({
+      lean: async () => {
+        let existing = graphs.find(
+          (g) => String(g.projectId) === String(projectId)
+        );
+        if (!existing) {
+          existing = {
+            _id: new mongoose.Types.ObjectId(),
+            projectId,
+            version: 0,
+          };
+          graphs.push(existing);
+        }
+        if ($set) Object.assign(existing, $set);
+        if ($inc?.version) existing.version = (existing.version || 0) + $inc.version;
+        return { ...existing };
+      },
+    })
+  );
+
+  vi.spyOn(Graph, 'findOne').mockImplementation(({ projectId }) => ({
+    lean: async () =>
+      graphs.find((g) => String(g.projectId) === String(projectId)) || null,
+  }));
+
+  vi.spyOn(Graph, 'deleteMany').mockImplementation(async ({ projectId }) => {
+    for (let i = graphs.length - 1; i >= 0; i -= 1) {
+      if (String(graphs[i].projectId) === String(projectId)) {
+        graphs.splice(i, 1);
+      }
+    }
+    return { deletedCount: 1 };
+  });
+
+  return { projects, files, graphs };
 }
 
 describe('Projects API endpoints and ownership isolation', () => {
@@ -123,7 +184,7 @@ describe('Projects API endpoints and ownership isolation', () => {
     const app = createApp({ clientUrl: 'http://localhost:5173' });
 
     const zip = new JSZip();
-    zip.file('src/App.jsx', 'export default function App() { return null; }');
+    zip.file('src/App.jsx', 'export default function App() { return <main />; }');
     zip.file('package.json', '{"name":"sample-mern"}');
     zip.file('node_modules/pkg/index.js', 'ignored');
     const zipBuffer = await zip.generateAsync({ type: 'nodebuffer' });
@@ -163,6 +224,17 @@ describe('Projects API endpoints and ownership isolation', () => {
     expect(fileRes.status).toBe(200);
     expect(fileRes.body.file.content).toContain('export default function App');
 
+    // Graph was automatically generated after ingestion
+    const graphRes = await request(app).get(`/api/projects/${projectId}/graph`);
+    expect(graphRes.status).toBe(200);
+    expect(graphRes.body.graph.version).toBe(1);
+    expect(graphRes.body.graph.nodes.some((n) => n.label === 'App')).toBe(true);
+
+    // Re-analyze increments version
+    const reanalyzeRes = await request(app).post(`/api/projects/${projectId}/analyze`);
+    expect(reanalyzeRes.status).toBe(200);
+    expect(reanalyzeRes.body.graph.version).toBe(2);
+
     // User B cannot read or delete User A's project
     mockGetAuth.mockReturnValue({ isAuthenticated: true, userId: 'user_B' });
     const bList = await request(app).get('/api/projects');
@@ -172,6 +244,8 @@ describe('Projects API endpoints and ownership isolation', () => {
     for (const reqPromise of [
       request(app).get(`/api/projects/${projectId}`),
       request(app).get(`/api/projects/${projectId}/tree`),
+      request(app).get(`/api/projects/${projectId}/graph`),
+      request(app).post(`/api/projects/${projectId}/analyze`),
       request(app)
         .get(`/api/projects/${projectId}/file`)
         .query({ path: 'src/App.jsx' }),

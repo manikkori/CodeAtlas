@@ -1,19 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Activity,
   AlertCircle,
   ArrowLeft,
+  Code2,
+  Database,
   FileArchive,
   Folder,
   GitBranch,
+  GitMerge,
+  LayoutGrid,
   Loader2,
+  Network,
   PanelLeftClose,
   PanelLeftOpen,
+  Radar,
+  Route,
+  Sparkles,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import ArchitectureView from '../features/architecture/ArchitectureView';
+import OverviewTab from '../features/overview/OverviewTab';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
 import { api, extractApiErrorMessage } from '../lib/api';
 import { formatBytes } from '../lib/projectFilter';
+
+const VIEW_TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid, active: true },
+  { id: 'architecture', label: 'Architecture', icon: Network, active: true },
+  { id: 'flows', label: 'Flows', icon: GitMerge, active: false },
+  { id: 'blast', label: 'Blast radius', icon: Radar, active: false },
+  { id: 'data-model', label: 'Data model', icon: Database, active: false },
+  { id: 'api-map', label: 'API map', icon: Route, active: false },
+  { id: 'health', label: 'Health', icon: Activity, active: false },
+  { id: 'files', label: 'Files', icon: Code2, active: true },
+];
 
 const SOURCE_ICON_MAP = {
   folder: Folder,
@@ -42,7 +64,7 @@ function pickInitialFilePath(files) {
 }
 
 /**
- * Project file explorer and tabbed Monaco code viewer (/app/projects/:id).
+ * Project explorer page with Overview tab (stats + flows) and Files Monaco viewer (/app/projects/:id).
  */
 export default function ProjectPage() {
   const { id } = useParams();
@@ -51,6 +73,12 @@ export default function ProjectPage() {
   const [treeData, setTreeData] = useState({ files: [], tree: [] });
   const [loadingProject, setLoadingProject] = useState(true);
   const [projectError, setProjectError] = useState('');
+
+  const [activeTab, setActiveTab] = useState('architecture');
+  const [graph, setGraph] = useState(null);
+  const [loadingGraph, setLoadingGraph] = useState(true);
+  const [graphError, setGraphError] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [openTabs, setOpenTabs] = useState([]);
@@ -92,6 +120,32 @@ export default function ProjectPage() {
     [loadFile]
   );
 
+  const handleOpenFileInCode = useCallback(
+    (filePath) => {
+      setActiveTab('files');
+      handleOpenFile(filePath);
+    },
+    [handleOpenFile]
+  );
+
+  const handleRunAnalysis = useCallback(async () => {
+    setAnalyzing(true);
+    setGraphError('');
+    try {
+      const res = await api.post(`/api/projects/${id}/analyze`, null, {
+        timeout: 60000,
+      });
+      if (res.data.project) {
+        setProject(res.data.project);
+      }
+      setGraph(res.data.graph || null);
+    } catch (err) {
+      setGraphError(extractApiErrorMessage(err));
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [id]);
+
   function handleCloseTab(targetPath) {
     setOpenTabs((prev) => {
       const idx = prev.indexOf(targetPath);
@@ -110,7 +164,10 @@ export default function ProjectPage() {
 
     async function loadProjectAndTree() {
       setLoadingProject(true);
+      setLoadingGraph(true);
       setProjectError('');
+      setGraphError('');
+      setGraph(null);
       setOpenTabs([]);
       setActivePath('');
       setFileCache({});
@@ -151,9 +208,25 @@ export default function ProjectPage() {
               setLoadingPaths({ [initialPath]: false });
             });
         }
+
+        api
+          .get(`/api/projects/${id}/graph`, { signal: controller.signal })
+          .then((graphRes) => {
+            if (!active) return;
+            setGraph(graphRes.data.graph || null);
+            setLoadingGraph(false);
+          })
+          .catch((err) => {
+            if (!active || err?.code === 'ERR_CANCELED') return;
+            if (err?.response?.status !== 404) {
+              setGraphError(extractApiErrorMessage(err));
+            }
+            setLoadingGraph(false);
+          });
       } catch (err) {
         if (!active || err?.code === 'ERR_CANCELED') return;
         setProjectError(extractApiErrorMessage(err));
+        setLoadingGraph(false);
       } finally {
         if (active) {
           setLoadingProject(false);
@@ -217,18 +290,20 @@ export default function ProjectPage() {
             Projects
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            aria-label={sidebarOpen ? 'Collapse file tree' : 'Expand file tree'}
-            className="rounded-lg border border-white/10 bg-white/4 p-1.5 text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:text-white"
-          >
-            {sidebarOpen ? (
-              <PanelLeftClose className="h-4 w-4" />
-            ) : (
-              <PanelLeftOpen className="h-4 w-4" />
-            )}
-          </button>
+          {activeTab === 'files' && (
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label={sidebarOpen ? 'Collapse file tree' : 'Expand file tree'}
+              className="rounded-lg border border-white/10 bg-white/4 p-1.5 text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:text-white"
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose className="h-4 w-4" />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" />
+              )}
+            </button>
+          )}
 
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#7C5CFF]">
@@ -237,6 +312,41 @@ export default function ProjectPage() {
             <h1 className="truncate text-sm font-semibold text-white">
               {project.name}
             </h1>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Project view switcher"
+            className="ml-1 flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/3 p-0.5"
+          >
+            {VIEW_TABS.map((tab) => {
+              const TabIcon = tab.icon;
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    selected
+                      ? 'bg-[#7C5CFF] text-white shadow-sm'
+                      : tab.active
+                        ? 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                        : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'
+                  }`}
+                >
+                  <TabIcon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  {!tab.active && (
+                    <span className="rounded bg-white/8 px-1 py-0.2 text-[9px] font-normal text-zinc-400">
+                      soon
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -251,32 +361,90 @@ export default function ProjectPage() {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        {sidebarOpen && (
-          <aside className="w-72 shrink-0 border-r border-white/8 bg-[#0C0E14]">
-            <FileTree
-              key={id}
-              tree={treeData.tree}
-              files={treeData.files}
-              activePath={activePath}
-              onSelectFile={handleOpenFile}
-            />
-          </aside>
-        )}
+      {activeTab === 'overview' && (
+        <OverviewTab
+          project={project}
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onOpenFileInCode={handleOpenFileInCode}
+        />
+      )}
 
-        <section className="min-w-0 flex-1">
-          <CodeViewer
-            openTabs={openTabs}
-            activePath={activePath}
-            fileCache={fileCache}
-            loadingPaths={loadingPaths}
-            errorPaths={errorPaths}
-            onSelectTab={setActivePath}
-            onCloseTab={handleCloseTab}
-            onRetryFile={loadFile}
-          />
-        </section>
-      </div>
+      {activeTab === 'architecture' && (
+        <ArchitectureView
+          projectId={id}
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          fileCache={fileCache}
+          loadingPaths={loadingPaths}
+          errorPaths={errorPaths}
+          onLoadFile={loadFile}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {!['overview', 'architecture', 'files'].includes(activeTab) && (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <p className="mt-4 font-mono text-xs uppercase tracking-wider text-[#22D3EE]">
+              Coming next
+            </p>
+            <h2 className="mt-1 text-lg font-semibold text-white">
+              {VIEW_TABS.find((t) => t.id === activeTab)?.label} view
+            </h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              This view is scheduled for an upcoming phase. Explore the
+              interactive lane diagram in Architecture or inspect stats and
+              flows in Overview.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab('architecture')}
+              className="mt-5 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF]"
+            >
+              Open Architecture map
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'files' && (
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {sidebarOpen && (
+            <aside className="w-72 shrink-0 border-r border-white/8 bg-[#0C0E14]">
+              <FileTree
+                key={id}
+                tree={treeData.tree}
+                files={treeData.files}
+                activePath={activePath}
+                onSelectFile={handleOpenFile}
+              />
+            </aside>
+          )}
+
+          <section className="min-w-0 flex-1">
+            <CodeViewer
+              openTabs={openTabs}
+              activePath={activePath}
+              fileCache={fileCache}
+              loadingPaths={loadingPaths}
+              errorPaths={errorPaths}
+              onSelectTab={setActivePath}
+              onCloseTab={handleCloseTab}
+              onRetryFile={loadFile}
+            />
+          </section>
+        </div>
+      )}
     </div>
   );
 }

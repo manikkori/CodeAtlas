@@ -30,3 +30,44 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
+
+/* Dark theme overrides for React Flow Controls & MiniMap */
+.react-flow__controls {
+  background: rgba(16, 18, 26, 0.85) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  fill: #e4e4e7 !important;
+  color: #e4e4e7 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(124, 92, 255, 0.22) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__minimap {
+  background: rgba(12, 14, 20, 0.88) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+/* Monaco range decoration highlight for selected graph nodes */
+.monaco-range-highlight {
+  background-color: rgba(124, 92, 255, 0.18) !important;
+}
+
+.monaco-range-lines-margin {
+  border-left: 3px solid #7c5cff;
+}

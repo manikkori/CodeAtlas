@@ -38,7 +38,7 @@ export async function persistIngestedProject({
     name: String(name || 'Untitled Project').trim().slice(0, 120) || 'Untitled Project',
     sourceType,
     sourceRef: sourceRef || '',
-    status: 'ready',
+    status: 'queued',
     stats,
   });
 

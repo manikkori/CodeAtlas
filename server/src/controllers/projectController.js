@@ -1,7 +1,9 @@
 import { getAuth } from '@clerk/express';
 import { z } from 'zod';
+import { Graph } from '../models/Graph.js';
 import { Project } from '../models/Project.js';
 import { ProjectFile } from '../models/ProjectFile.js';
+import { getProjectGraph, runProjectAnalysis } from '../services/analysisService.js';
 import { ingestPublicGitHubRepo } from '../services/githubIngest.js';
 import { assertSafeArchivePath } from '../services/projectFilter.js';
 import {
@@ -42,6 +44,16 @@ function deriveZipProjectName(fileName, explicitName) {
   return base || 'Uploaded Project';
 }
 
+async function runAutoAnalysis(project) {
+  try {
+    const { project: analyzedProject } = await runProjectAnalysis(project._id);
+    return analyzedProject || { ...project, status: 'ready' };
+  } catch (err) {
+    console.error('[auto analysis failed]', err);
+    return { ...project, status: 'failed' };
+  }
+}
+
 /**
  * POST /api/projects — ingests a folder/ZIP upload or public GitHub repository.
  */
@@ -54,7 +66,7 @@ export async function createProject(req, res) {
     const extracted = await extractFilesFromZipBuffer(req.file.buffer);
     const projectName = deriveZipProjectName(req.file.originalname, meta.name);
 
-    const project = await persistIngestedProject({
+    const created = await persistIngestedProject({
       ownerId,
       name: projectName,
       sourceType: meta.sourceType,
@@ -63,6 +75,7 @@ export async function createProject(req, res) {
       stats: extracted.stats,
     });
 
+    const project = await runAutoAnalysis(created);
     return res.status(201).json({ project });
   }
 
@@ -77,7 +90,7 @@ export async function createProject(req, res) {
   const payload = createGithubProjectSchema.parse(req.body || {});
   const ingested = await ingestPublicGitHubRepo(payload.githubUrl);
 
-  const project = await persistIngestedProject({
+  const created = await persistIngestedProject({
     ownerId,
     name: payload.name || ingested.defaultName,
     sourceType: 'github',
@@ -86,6 +99,7 @@ export async function createProject(req, res) {
     stats: ingested.stats,
   });
 
+  const project = await runAutoAnalysis(created);
   return res.status(201).json({ project });
 }
 
@@ -117,10 +131,35 @@ export async function deleteProject(req, res) {
   const ownerId = getUserId(req);
   const project = await getOwnedProject(req.params.id, ownerId);
 
-  await ProjectFile.deleteMany({ projectId: project._id });
+  await Promise.all([
+    ProjectFile.deleteMany({ projectId: project._id }),
+    Graph.deleteMany({ projectId: project._id }),
+  ]);
   await Project.deleteOne({ _id: project._id });
 
   res.json({ deleted: true, id: String(project._id) });
+}
+
+/**
+ * POST /api/projects/:id/analyze — runs static analysis and stores the project Graph.
+ */
+export async function analyzeProject(req, res) {
+  const ownerId = getUserId(req);
+  const project = await getOwnedProject(req.params.id, ownerId);
+
+  const result = await runProjectAnalysis(project._id);
+  res.json(result);
+}
+
+/**
+ * GET /api/projects/:id/graph — returns the persisted Graph document for an owned project.
+ */
+export async function getGraph(req, res) {
+  const ownerId = getUserId(req);
+  const project = await getOwnedProject(req.params.id, ownerId);
+
+  const graph = await getProjectGraph(project._id);
+  res.json({ graph });
 }
 
 /**
