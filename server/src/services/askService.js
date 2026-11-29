@@ -10,7 +10,9 @@ export function normalizeQuestion(question) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ');
-  return normalized === '__tour__' ? 'ask:__tour__' : normalized;
+  return normalized === '__tour__' || normalized === '__interview__'
+    ? `ask:${normalized}`
+    : normalized;
 }
 
 /**

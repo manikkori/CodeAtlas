@@ -10,6 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useToast } from '../../components/ToastProvider';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { api, extractApiErrorMessage } from '../../lib/api';
 import { exportReactFlowAsImage, triggerDownload } from '../../lib/exportUtils';
@@ -27,6 +28,7 @@ export default function ExportModal({
   onSwitchToArchitecture,
 }) {
   const reducedMotion = useReducedMotion();
+  const toast = useToast();
   const [includeAiSummary, setIncludeAiSummary] = useState(false);
   const [downloadingMd, setDownloadingMd] = useState(false);
   const [exportingImg, setExportingImg] = useState('');
@@ -50,8 +52,11 @@ export default function ExportModal({
       const md = res.data?.markdown || '';
       setMarkdownPreview(md);
       triggerDownload(md, 'ARCHITECTURE.md', 'text/markdown;charset=utf-8');
+      toast.success('ARCHITECTURE.md downloaded.');
     } catch (err) {
-      setError(extractApiErrorMessage(err));
+      const msg = extractApiErrorMessage(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setDownloadingMd(false);
     }
@@ -62,6 +67,7 @@ export default function ExportModal({
     try {
       await navigator.clipboard.writeText(markdownPreview);
       setCopiedMd(true);
+      toast.success('ARCHITECTURE.md copied to clipboard.');
       setTimeout(() => setCopiedMd(false), 1800);
     } catch {
       // ignore clipboard restriction
@@ -76,8 +82,11 @@ export default function ExportModal({
         format,
         filenameBase: `${project.name || 'codeatlas'}-${activeTab}`,
       });
+      toast.success(`Exported ${format.toUpperCase()} map image.`);
     } catch (err) {
-      setError(err?.message || 'Unable to export current map view.');
+      const msg = err?.message || 'Unable to export current map view.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setExportingImg('');
     }

@@ -21,7 +21,7 @@ const storyboardCacheSchema = new mongoose.Schema(
     },
     kind: {
       type: String,
-      enum: ['ask', 'tour'],
+      enum: ['ask', 'tour', 'interview'],
       default: 'ask',
     },
     storyboard: {

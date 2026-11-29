@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import { useToast } from '../components/ToastProvider';
 import NewProjectModal from '../features/projects/NewProjectModal';
 import { api, extractApiErrorMessage } from '../lib/api';
 import { formatBytes, MAX_PROJECTS_PER_USER } from '../lib/projectFilter';
@@ -32,6 +33,7 @@ export default function AppPage() {
   const { isLoaded } = useAuth();
   const { user } = useUser();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [meData, setMeData] = useState(null);
   const [projects, setProjects] = useState([]);
@@ -79,8 +81,11 @@ export default function AppPage() {
       await api.delete(`/api/projects/${projectId}`);
       setProjects((prev) => prev.filter((p) => p._id !== projectId));
       setConfirmDeleteId('');
+      toast.info('Project deleted.');
     } catch (err) {
-      setActionError(extractApiErrorMessage(err));
+      const msg = extractApiErrorMessage(err);
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setDeletingId('');
     }
@@ -89,6 +94,7 @@ export default function AppPage() {
   function handleCreated(project) {
     setModalOpen(false);
     setProjects((prev) => [project, ...prev]);
+    toast.success(`Imported "${project.name}".`);
     navigate(`/app/projects/${project._id}`);
   }
 

@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import ServerWakeupBanner from './components/ServerWakeupBanner';
+import { ToastProvider } from './components/ToastProvider';
 import { setAuthTokenGetter } from './lib/api';
 import AppPage from './pages/AppPage';
 import EmbedProjectPage from './pages/EmbedProjectPage';
@@ -33,35 +34,37 @@ export default function App() {
   const isEmbedRoute = location.pathname.startsWith('/embed/');
 
   return (
-    <div className="min-h-screen bg-[#090A0F] text-zinc-100">
-      <ApiAuthBridge />
-      <ServerWakeupBanner />
-      {!isEmbedRoute && <Navbar />}
+    <ToastProvider>
+      <div className="min-h-screen bg-[#090A0F] text-zinc-100">
+        <ApiAuthBridge />
+        <ServerWakeupBanner />
+        {!isEmbedRoute && <Navbar />}
 
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/sign-in/*" element={<SignInPage />} />
-        <Route path="/sign-up/*" element={<SignUpPage />} />
-        <Route path="/s/:shareId" element={<SharedProjectPage />} />
-        <Route path="/embed/:shareId" element={<EmbedProjectPage />} />
-        <Route
-          path="/app"
-          element={
-            <ProtectedRoute>
-              <AppPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/app/projects/:id"
-          element={
-            <ProtectedRoute>
-              <ProjectPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </div>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/sign-in/*" element={<SignInPage />} />
+          <Route path="/sign-up/*" element={<SignUpPage />} />
+          <Route path="/s/:shareId" element={<SharedProjectPage />} />
+          <Route path="/embed/:shareId" element={<EmbedProjectPage />} />
+          <Route
+            path="/app"
+            element={
+              <ProtectedRoute>
+                <AppPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/projects/:id"
+            element={
+              <ProtectedRoute>
+                <ProjectPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </div>
+    </ToastProvider>
   );
 }

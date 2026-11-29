@@ -2,6 +2,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { connectDatabase } from './config/db.js';
+import { ensureDemoProjectSeeded } from './services/demoSeedService.js';
 import { parseAllowedOrigins } from './utils/env.js';
 
 const PORT = Number(process.env.PORT) || 5000;
@@ -27,6 +28,15 @@ async function startServer() {
 
   await connectDatabase(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
+
+  try {
+    const { seeded } = await ensureDemoProjectSeeded();
+    if (seeded) {
+      console.log('Seeded public sample-mern demo project (/s/sample-mern-demo)');
+    }
+  } catch (err) {
+    console.warn('Demo project seeding skipped:', err?.message || err);
+  }
 
   const app = createApp();
   const server = app.listen(PORT, () => {

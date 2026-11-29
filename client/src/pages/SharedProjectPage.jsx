@@ -193,10 +193,23 @@ export default function SharedProjectPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
-          <span>Loading shared architecture...</span>
+      <main
+        aria-busy="true"
+        aria-label="Loading shared architecture"
+        className="flex h-[calc(100vh-4rem)] flex-col bg-[#090A0F]"
+      >
+        <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/90 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="h-7 w-7 animate-pulse rounded-lg bg-white/10" />
+            <div className="h-5 w-44 animate-pulse rounded bg-white/10" />
+          </div>
+          <div className="h-8 w-36 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+        </div>
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
+            <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+            <span>Loading shared architecture...</span>
+          </div>
         </div>
       </main>
     );

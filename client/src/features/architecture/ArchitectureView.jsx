@@ -13,8 +13,10 @@ import {
   Eye,
   EyeOff,
   Filter,
+  List,
   Loader2,
   Maximize,
+  Network,
   RefreshCw,
   Search,
   Sparkles,
@@ -86,6 +88,7 @@ function ArchitectureMapInner({
   graphError,
   analyzing,
   onRunAnalysis,
+  requestedNodeTarget = null,
   showCode = true,
   readOnly = false,
   fileCache,
@@ -97,6 +100,19 @@ function ArchitectureMapInner({
   const mapContainerRef = useRef(null);
   const [rfInstance, setRfInstance] = useState(null);
   const [savedViewport] = useState(() => readSavedViewport(projectId));
+  const [isMobileScreen, setIsMobileScreen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [mobileMode, setMobileMode] = useState('list'); // 'list' on mobile (<768px), 'map' on tablet+
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileScreen(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const [showFiles, setShowFiles] = useState(false);
   const [activeTypes, setActiveTypes] = useState(() => new Set(FILTERABLE_TYPES));
@@ -248,6 +264,29 @@ function ArchitectureMapInner({
     zoomToNodeId(nodeId);
   }
 
+  // Jump to a requested node (e.g. from Interview "Show in code") and open Monaco detail panel
+  useEffect(() => {
+    const targetId = requestedNodeTarget?.nodeId;
+    if (!targetId || !graph) return;
+    const targetNode = (graph.nodes || []).find((n) => n.id === targetId);
+    if (!targetNode) return;
+
+    if (targetNode.type === 'file') {
+      setShowFiles(true);
+    } else if (FILTERABLE_TYPES.includes(targetNode.type)) {
+      setActiveTypes((prev) => {
+        if (prev.has(targetNode.type)) return prev;
+        const next = new Set(prev);
+        next.add(targetNode.type);
+        return next;
+      });
+    }
+
+    setSelectedNodeId(targetNode.id);
+    const t = setTimeout(() => zoomToNodeId(targetNode.id), 90);
+    return () => clearTimeout(t);
+  }, [requestedNodeTarget, graph, zoomToNodeId]);
+
   function handleNodeClick(_evt, rfNode) {
     if (rfNode.type === 'clusterNode') {
       const key = rfNode.data?.clusterKey;
@@ -391,6 +430,26 @@ function ArchitectureMapInner({
         </div>
 
         <div className="flex items-center gap-2">
+          {isMobileScreen && (
+            <button
+              type="button"
+              onClick={() => setMobileMode((m) => (m === 'list' ? 'map' : 'list'))}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50"
+            >
+              {mobileMode === 'list' ? (
+                <>
+                  <Network className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                  Map
+                </>
+              ) : (
+                <>
+                  <List className="h-3.5 w-3.5 text-[#22D3EE]" />
+                  List
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setShowFiles((v) => !v)}
@@ -428,6 +487,57 @@ function ArchitectureMapInner({
       </div>
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {isMobileScreen && mobileMode === 'list' ? (
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 space-y-2">
+            {(searchQuery.trim() ? matchedNodes : subgraph.nodes.filter((n) => n.kind !== 'clusterNode')).length === 0 ? (
+              <div className="glass-panel rounded-2xl p-6 text-center text-xs text-zinc-300">
+                No matching architecture nodes found.
+              </div>
+            ) : (
+              (searchQuery.trim()
+                ? matchedNodes
+                : subgraph.nodes.filter((n) => n.kind !== 'clusterNode')
+              ).map((node) => {
+                const st = NODE_TYPE_STYLES[node.type] || NODE_TYPE_STYLES.file;
+                const active = selectedNodeId === node.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setSelectedNodeId(node.id)}
+                    className={`w-full rounded-xl border p-3 text-left transition ${
+                      active
+                        ? 'border-[#7C5CFF] bg-[#7C5CFF]/15'
+                        : 'border-white/10 bg-[#0D1017]/90 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        style={{
+                          backgroundColor: st.bg,
+                          color: st.text,
+                          borderColor: st.border,
+                        }}
+                        className="rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase"
+                      >
+                        {st.label}
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-400">
+                        L{node.startLine}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 truncate text-sm font-medium text-white">
+                      {node.label}
+                    </p>
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-400">
+                      {node.file}
+                    </p>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        ) : (
         <div ref={mapContainerRef} className="relative min-w-0 flex-1">
           {subgraph.nodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6 text-center">
@@ -529,6 +639,7 @@ function ArchitectureMapInner({
             ))}
           </div>
         </div>
+        )}
 
         <AnimatePresence>
           {selectedNode && (

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useToast } from '../../components/ToastProvider';
 import { api, extractApiErrorMessage } from '../../lib/api';
 
 /**
@@ -20,6 +21,7 @@ import { api, extractApiErrorMessage } from '../../lib/api';
  */
 export default function ShareModal({ isOpen, onClose, project, onProjectUpdated }) {
   const reducedMotion = useReducedMotion();
+  const toast = useToast();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [copiedField, setCopiedField] = useState('');
@@ -46,8 +48,16 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
       if (res.data?.project && onProjectUpdated) {
         onProjectUpdated(res.data.project);
       }
+      if (payload.isPublic === true) toast.success('Public share link enabled.');
+      else if (payload.isPublic === false) toast.info('Public share link disabled (returns 404).');
+      else if (payload.regenerateShareId) toast.success('Share link rotated.');
+      else if (typeof payload.showCodeInShare === 'boolean') {
+        toast.info(payload.showCodeInShare ? 'Source code visible in shared view.' : 'Source code hidden in shared view.');
+      }
     } catch (err) {
-      setError(extractApiErrorMessage(err));
+      const msg = extractApiErrorMessage(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -58,6 +68,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
     try {
       await navigator.clipboard.writeText(text);
       setCopiedField(key);
+      toast.success(key === 'iframe' ? 'Iframe embed snippet copied.' : 'Share URL copied.');
       setTimeout(() => setCopiedField(''), 1800);
     } catch {
       // Ignore clipboard failures in restricted contexts

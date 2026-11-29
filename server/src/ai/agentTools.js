@@ -1,9 +1,10 @@
+import { INTERVIEW_CATEGORIES, validateInterviewSubmission } from './interviewSchema.js';
 import { scoreNodesBM25 } from './retrieval.js';
 import { validateStoryboardSubmission } from './storyboardSchema.js';
 
 const MAX_READ_CODE_LINES = 120;
 
-export const STORYBOARD_TOOLS = [
+const RETRIEVAL_TOOLS = [
   {
     type: 'function',
     function: {
@@ -101,6 +102,10 @@ export const STORYBOARD_TOOLS = [
       },
     },
   },
+];
+
+export const STORYBOARD_TOOLS = [
+  ...RETRIEVAL_TOOLS,
   {
     type: 'function',
     function: {
@@ -143,6 +148,52 @@ export const STORYBOARD_TOOLS = [
   },
 ];
 
+export const INTERVIEW_TOOLS = [
+  ...RETRIEVAL_TOOLS,
+  {
+    type: 'function',
+    function: {
+      name: 'submit_questions',
+      description:
+        'TERMINAL TOOL: Submit the 60-second project pitch and 10 grounded technical interview questions with verified codeRefs.',
+      parameters: {
+        type: 'object',
+        properties: {
+          pitch60s: { type: 'string' },
+          questions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                category: { type: 'string', enum: INTERVIEW_CATEGORIES },
+                difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+                question: { type: 'string' },
+                answerHint: { type: 'string' },
+                codeRefs: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      nodeId: { type: 'string' },
+                      file: { type: 'string' },
+                      startLine: { type: 'integer' },
+                      endLine: { type: 'integer' },
+                    },
+                    required: ['nodeId', 'file', 'startLine', 'endLine'],
+                  },
+                },
+              },
+              required: ['category', 'difficulty', 'question', 'answerHint', 'codeRefs'],
+            },
+          },
+        },
+        required: ['pitch60s', 'questions'],
+      },
+    },
+  },
+];
+
 function summarizeToolAction(toolName, args) {
   switch (toolName) {
     case 'search_nodes':
@@ -159,6 +210,8 @@ function summarizeToolAction(toolName, args) {
       return 'Listing deterministic flows';
     case 'submit_storyboard':
       return 'Validating storyboard';
+    case 'submit_questions':
+      return 'Validating interview questions';
     default:
       return `Running ${toolName}`;
   }
@@ -321,6 +374,18 @@ export function createStoryboardToolExecutor({ graph, nodeMap, fileMap }) {
         result: validation.ok
           ? { ok: true }
           : { ok: false, errors: validation.errors },
+      };
+    }
+
+    if (toolName === 'submit_questions') {
+      const interviewValidation = validateInterviewSubmission(args, { nodeMap, fileMap });
+      return {
+        statusLabel,
+        isTerminal: true,
+        interviewValidation,
+        result: interviewValidation.ok
+          ? { ok: true }
+          : { ok: false, errors: interviewValidation.errors },
       };
     }
 

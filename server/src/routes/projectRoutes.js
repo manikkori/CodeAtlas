@@ -14,8 +14,10 @@ import {
   listProjects,
 } from '../controllers/projectController.js';
 import {
+  createProjectInterview,
   createProjectTour,
   exportProjectArchitecture,
+  getProjectInterview,
   getProjectTour,
   updateProjectShare,
 } from '../controllers/shareController.js';
@@ -73,6 +75,8 @@ router.get('/:id/graph', asyncHandler(getGraph));
 router.post('/:id/ask', askRateLimiter, asyncHandler(askProject));
 router.get('/:id/tour', asyncHandler(getProjectTour));
 router.post('/:id/tour', askRateLimiter, asyncHandler(createProjectTour));
+router.get('/:id/interview', asyncHandler(getProjectInterview));
+router.post('/:id/interview', askRateLimiter, asyncHandler(createProjectInterview));
 router.patch('/:id/share', asyncHandler(updateProjectShare));
 router.post('/:id/export/architecture', asyncHandler(exportProjectArchitecture));
 

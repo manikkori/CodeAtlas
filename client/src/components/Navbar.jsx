@@ -22,7 +22,14 @@ export default function Navbar() {
           <span className="text-base font-semibold tracking-tight">CodeAtlas</span>
         </Link>
 
-        <nav className="flex items-center gap-3">
+        <nav aria-label="Main navigation" className="flex items-center gap-3">
+          <Link
+            to="/s/sample-mern-demo"
+            className="hidden rounded-lg px-3 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white sm:inline-flex"
+          >
+            Live demo
+          </Link>
+
           <Show when="signed-out">
             <Link
               to="/sign-in"

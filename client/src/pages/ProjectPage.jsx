@@ -11,6 +11,7 @@ import {
   Folder,
   GitBranch,
   GitMerge,
+  GraduationCap,
   LayoutGrid,
   Loader2,
   MessageSquareText,
@@ -30,11 +31,13 @@ import ApiMapView from '../features/insights/ApiMapView';
 import BlastRadiusView from '../features/insights/BlastRadiusView';
 import DataModelView from '../features/insights/DataModelView';
 import HealthView from '../features/insights/HealthView';
+import InterviewView from '../features/interview/InterviewView';
 import OverviewTab from '../features/overview/OverviewTab';
 import ShareModal from '../features/share/ShareModal';
 import GuidedTourModal from '../features/tour/GuidedTourModal';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
+import { useToast } from '../components/ToastProvider';
 import { api, extractApiErrorMessage } from '../lib/api';
 import { formatBytes } from '../lib/projectFilter';
 
@@ -43,6 +46,7 @@ const VIEW_TABS = [
   { id: 'architecture', label: 'Architecture', icon: Network, active: true },
   { id: 'flows', label: 'Flows', icon: GitMerge, active: true },
   { id: 'ask', label: 'Ask AI', icon: MessageSquareText, active: true },
+  { id: 'interview', label: 'Interview', icon: GraduationCap, active: true },
   { id: 'blast', label: 'Blast radius', icon: Radar, active: true },
   { id: 'data-model', label: 'Data model', icon: Database, active: true },
   { id: 'api-map', label: 'API map', icon: Route, active: true },
@@ -81,6 +85,7 @@ function pickInitialFilePath(files) {
  */
 export default function ProjectPage() {
   const { id } = useParams();
+  const toast = useToast();
 
   const [project, setProject] = useState(null);
   const [treeData, setTreeData] = useState({ files: [], tree: [] });
@@ -89,6 +94,7 @@ export default function ProjectPage() {
 
   const [activeTab, setActiveTab] = useState('architecture');
   const [requestedFlowId, setRequestedFlowId] = useState('');
+  const [requestedNodeTarget, setRequestedNodeTarget] = useState(null);
   const [graph, setGraph] = useState(null);
   const [loadingGraph, setLoadingGraph] = useState(true);
   const [graphError, setGraphError] = useState('');
@@ -154,6 +160,12 @@ export default function ProjectPage() {
     setActiveTab('flows');
   }, []);
 
+  const handleShowNodeInMapAndCode = useCallback((nodeId) => {
+    if (!nodeId) return;
+    setRequestedNodeTarget({ nodeId, seq: Date.now() });
+    setActiveTab('architecture');
+  }, []);
+
   const handleRunAnalysis = useCallback(async () => {
     setAnalyzing(true);
     setGraphError('');
@@ -166,12 +178,15 @@ export default function ProjectPage() {
       }
       setGraph(res.data.graph || null);
       setTourData(null);
+      toast.success('Static analysis complete.');
     } catch (err) {
-      setGraphError(extractApiErrorMessage(err));
+      const msg = extractApiErrorMessage(err);
+      setGraphError(msg);
+      toast.error(msg);
     } finally {
       setAnalyzing(false);
     }
-  }, [id]);
+  }, [id, toast]);
 
   const handleOpenTour = useCallback(
     async (refresh = false) => {
@@ -294,10 +309,30 @@ export default function ProjectPage() {
 
   if (loadingProject) {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
-          <span>Loading project explorer...</span>
+      <main
+        aria-busy="true"
+        aria-label="Loading project explorer"
+        className="flex h-[calc(100vh-4rem)] flex-col bg-[#090A0F]"
+      >
+        <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/90 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-20 animate-pulse rounded-lg bg-white/8" />
+            <div className="h-7 w-7 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+            <div className="h-5 w-40 animate-pulse rounded bg-white/10" />
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-24 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+            <div className="h-8 w-18 animate-pulse rounded-lg bg-white/8" />
+          </div>
+        </div>
+        <div className="flex flex-1 gap-4 p-4">
+          <div className="hidden w-64 animate-pulse rounded-2xl border border-white/8 bg-[#0E1017]/70 md:block" />
+          <div className="flex flex-1 items-center justify-center rounded-2xl border border-white/8 bg-[#0E1017]/50">
+            <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
+              <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+              <span>Loading project explorer...</span>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -463,6 +498,7 @@ export default function ProjectPage() {
           graphError={graphError}
           analyzing={analyzing}
           onRunAnalysis={handleRunAnalysis}
+          requestedNodeTarget={requestedNodeTarget}
           fileCache={fileCache}
           loadingPaths={loadingPaths}
           errorPaths={errorPaths}
@@ -499,6 +535,19 @@ export default function ProjectPage() {
           loadingPaths={loadingPaths}
           errorPaths={errorPaths}
           onLoadFile={loadFile}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {activeTab === 'interview' && (
+        <InterviewView
+          projectId={id}
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          onShowInCode={handleShowNodeInMapAndCode}
           onOpenInFiles={handleOpenFileInCode}
         />
       )}

@@ -7,6 +7,15 @@ import { Project } from '../models/Project.js';
 import { ProjectFile } from '../models/ProjectFile.js';
 import { StoryboardCache } from '../models/StoryboardCache.js';
 import { exportArchitectureMarkdown } from '../services/architectureMarkdown.js';
+import {
+  DEMO_SHARE_ID,
+  ensureDemoProjectSeeded,
+} from '../services/demoSeedService.js';
+import {
+  generateProjectInterview,
+  getCachedProjectInterview,
+  INTERVIEW_CACHE_KEY,
+} from '../services/interviewService.js';
 import { assertSafeArchivePath } from '../services/projectFilter.js';
 import { buildFileTree, getOwnedProject } from '../services/projectService.js';
 import {
@@ -79,6 +88,36 @@ export async function createProjectTour(req, res) {
 }
 
 /**
+ * GET /api/projects/:id/interview — returns cached Interview prep pack for current graph version.
+ */
+export async function getProjectInterview(req, res) {
+  const ownerId = getUserId(req);
+  const project = await getOwnedProject(req.params.id, ownerId);
+
+  const graph = await Graph.findOne({ projectId: project._id }).lean();
+  if (!graph) {
+    return res.json({ interview: null });
+  }
+
+  const cached = await getCachedProjectInterview(project._id, Number(graph.version) || 1);
+  return res.json({ interview: cached || null });
+}
+
+/**
+ * POST /api/projects/:id/interview — generates (or returns cached) 10 interview questions + 60s pitch.
+ */
+export async function createProjectInterview(req, res) {
+  const ownerId = getUserId(req);
+  const project = await getOwnedProject(req.params.id, ownerId);
+  const { refresh } = tourBodySchema.parse(req.body || {});
+
+  const result = await generateProjectInterview(project._id, {
+    forceRefresh: refresh,
+  });
+  res.json(result);
+}
+
+/**
  * PATCH /api/projects/:id/share — owner toggle for public sharing, code visibility, and shareId rotation.
  */
 export async function updateProjectShare(req, res) {
@@ -137,7 +176,11 @@ async function resolvePublicProject(rawShareId) {
     );
   }
 
-  const project = await Project.findOne({ shareId, isPublic: true }).lean();
+  let project = await Project.findOne({ shareId, isPublic: true }).lean();
+  if (!project && shareId === DEMO_SHARE_ID && process.env.NODE_ENV !== 'test') {
+    await ensureDemoProjectSeeded().catch(() => {});
+    project = await Project.findOne({ shareId, isPublic: true }).lean();
+  }
   if (!project) {
     throw new AppError(
       404,
@@ -183,7 +226,10 @@ export async function getSharedProject(req, res) {
   const savedStoryboards = cachedStories
     .filter(
       (entry) =>
-        entry.kind !== 'tour' && entry.normalizedQuestion !== TOUR_CACHE_KEY
+        entry.kind !== 'tour' &&
+        entry.kind !== 'interview' &&
+        entry.normalizedQuestion !== TOUR_CACHE_KEY &&
+        entry.normalizedQuestion !== INTERVIEW_CACHE_KEY
     )
     .map((entry) => ({
       question: entry.question,
