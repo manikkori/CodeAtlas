@@ -8,6 +8,7 @@ import {
   FileCode2,
   GitMerge,
   Loader2,
+  Play,
   RefreshCw,
   Route,
   Sparkles,
@@ -24,6 +25,7 @@ export default function OverviewTab({
   analyzing,
   onRunAnalysis,
   onOpenFileInCode,
+  onPlayFlow,
 }) {
   const nodeMap = useMemo(() => {
     const map = new Map();
@@ -234,9 +236,21 @@ export default function OverviewTab({
                           </button>
                         )}
                       </div>
-                      <span className="font-mono text-xs text-zinc-400">
-                        {flow.steps?.length || 0} steps (request + response)
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-xs text-zinc-400">
+                          {flow.steps?.length || 0} steps (request + response)
+                        </span>
+                        {onPlayFlow && (
+                          <button
+                            type="button"
+                            onClick={() => onPlayFlow(flow.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#7C5CFF]/45 bg-[#7C5CFF]/15 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#7C5CFF]"
+                          >
+                            <Play className="h-3 w-3" />
+                            Play
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">

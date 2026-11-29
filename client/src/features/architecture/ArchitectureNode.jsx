@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { motion } from 'framer-motion';
 import {
   AppWindow,
   Boxes,
@@ -26,32 +27,83 @@ export const NODE_TYPE_ICONS = {
 };
 
 function ArchitectureNode({ data }) {
-  const { node, isSelected, isDimmed, isMatch } = data;
+  const {
+    node,
+    isSelected,
+    isDimmed,
+    isMatch,
+    isFlowActive,
+    isFlowVisited,
+    isFlowDimmed,
+    flowDirection,
+    reducedMotion,
+  } = data;
+
   const palette = NODE_TYPE_STYLES[node.type] || NODE_TYPE_STYLES.file;
   const Icon = NODE_TYPE_ICONS[node.type] || FileCode2;
+
+  const activeAccent = flowDirection === 'response' ? '#22D3EE' : '#7C5CFF';
+  const effectiveDimmed = isDimmed || isFlowDimmed;
+
+  const borderColor = isFlowActive
+    ? activeAccent
+    : isSelected
+      ? '#7C5CFF'
+      : isMatch
+        ? '#22D3EE'
+        : isFlowVisited
+          ? flowDirection === 'response'
+            ? 'rgba(34, 211, 238, 0.55)'
+            : 'rgba(124, 92, 255, 0.55)'
+          : palette.border;
+
+  const boxShadow = isFlowActive
+    ? flowDirection === 'response'
+      ? '0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 28px rgba(34, 211, 238, 0.35)'
+      : '0 0 0 2px rgba(124, 92, 255, 0.55), 0 0 28px rgba(124, 92, 255, 0.38)'
+    : isSelected
+      ? '0 0 0 2px rgba(124, 92, 255, 0.45), 0 12px 30px rgba(124, 92, 255, 0.28)'
+      : isMatch
+        ? '0 0 0 2px rgba(34, 211, 238, 0.45), 0 8px 20px rgba(34, 211, 238, 0.18)'
+        : '0 8px 20px rgba(0, 0, 0, 0.35)';
 
   return (
     <div
       style={{
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
-        borderColor: isSelected
-          ? '#7C5CFF'
-          : isMatch
-            ? '#22D3EE'
-            : palette.border,
-        backgroundColor: isSelected
-          ? 'rgba(124, 92, 255, 0.18)'
-          : 'rgba(16, 18, 26, 0.86)',
-        boxShadow: isSelected
-          ? '0 0 0 2px rgba(124, 92, 255, 0.45), 0 12px 30px rgba(124, 92, 255, 0.28)'
-          : isMatch
-            ? '0 0 0 2px rgba(34, 211, 238, 0.45), 0 8px 20px rgba(34, 211, 238, 0.18)'
-            : '0 8px 20px rgba(0, 0, 0, 0.35)',
-        opacity: isDimmed ? 0.22 : 1,
+        borderColor,
+        backgroundColor: isFlowActive
+          ? flowDirection === 'response'
+            ? 'rgba(34, 211, 238, 0.14)'
+            : 'rgba(124, 92, 255, 0.20)'
+          : isSelected
+            ? 'rgba(124, 92, 255, 0.18)'
+            : 'rgba(16, 18, 26, 0.86)',
+        boxShadow,
+        opacity: effectiveDimmed ? 0.18 : 1,
       }}
       className="group relative flex flex-col justify-between rounded-xl border px-3 py-2.5 backdrop-blur-md transition-all duration-150"
     >
+      {isFlowActive && !reducedMotion && (
+        <motion.span
+          aria-hidden="true"
+          style={{ borderColor: activeAccent }}
+          initial={{ scale: 0.98, opacity: 0.85 }}
+          animate={{ scale: [0.98, 1.09, 1.18], opacity: [0.85, 0.35, 0] }}
+          transition={{ duration: 1.35, repeat: Infinity, ease: 'easeOut' }}
+          className="pointer-events-none absolute -inset-1.5 rounded-2xl border-2"
+        />
+      )}
+
+      {isFlowActive && reducedMotion && (
+        <span
+          aria-hidden="true"
+          style={{ borderColor: activeAccent }}
+          className="pointer-events-none absolute -inset-1 rounded-2xl border-2 opacity-80"
+        />
+      )}
+
       <Handle
         type="target"
         position={Position.Left}

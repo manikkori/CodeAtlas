@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import ArchitectureView from '../features/architecture/ArchitectureView';
+import FlowsView from '../features/flows/FlowsView';
 import OverviewTab from '../features/overview/OverviewTab';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
@@ -29,7 +30,7 @@ import { formatBytes } from '../lib/projectFilter';
 const VIEW_TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid, active: true },
   { id: 'architecture', label: 'Architecture', icon: Network, active: true },
-  { id: 'flows', label: 'Flows', icon: GitMerge, active: false },
+  { id: 'flows', label: 'Flows', icon: GitMerge, active: true },
   { id: 'blast', label: 'Blast radius', icon: Radar, active: false },
   { id: 'data-model', label: 'Data model', icon: Database, active: false },
   { id: 'api-map', label: 'API map', icon: Route, active: false },
@@ -75,6 +76,7 @@ export default function ProjectPage() {
   const [projectError, setProjectError] = useState('');
 
   const [activeTab, setActiveTab] = useState('architecture');
+  const [requestedFlowId, setRequestedFlowId] = useState('');
   const [graph, setGraph] = useState(null);
   const [loadingGraph, setLoadingGraph] = useState(true);
   const [graphError, setGraphError] = useState('');
@@ -127,6 +129,11 @@ export default function ProjectPage() {
     },
     [handleOpenFile]
   );
+
+  const handlePlayFlowFromOverview = useCallback((flowId) => {
+    setRequestedFlowId(flowId);
+    setActiveTab('flows');
+  }, []);
 
   const handleRunAnalysis = useCallback(async () => {
     setAnalyzing(true);
@@ -370,6 +377,7 @@ export default function ProjectPage() {
           analyzing={analyzing}
           onRunAnalysis={handleRunAnalysis}
           onOpenFileInCode={handleOpenFileInCode}
+          onPlayFlow={handlePlayFlowFromOverview}
         />
       )}
 
@@ -389,7 +397,23 @@ export default function ProjectPage() {
         />
       )}
 
-      {!['overview', 'architecture', 'files'].includes(activeTab) && (
+      {activeTab === 'flows' && (
+        <FlowsView
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          initialFlowId={requestedFlowId}
+          fileCache={fileCache}
+          loadingPaths={loadingPaths}
+          errorPaths={errorPaths}
+          onLoadFile={loadFile}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {!['overview', 'architecture', 'flows', 'files'].includes(activeTab) && (
         <div className="flex flex-1 items-center justify-center p-6">
           <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">

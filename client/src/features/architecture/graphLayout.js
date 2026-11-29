@@ -131,7 +131,12 @@ function getClusterFolder(filePath) {
 export function buildClusteredSubgraph(
   rawNodes = [],
   rawEdges = [],
-  { showFiles = false, activeTypes = null, expandedClusters = new Set() } = {}
+  {
+    showFiles = false,
+    activeTypes = null,
+    expandedClusters = new Set(),
+    pinnedNodeIds = new Set(),
+  } = {}
 ) {
   const visibleRawNodes = rawNodes.filter((n) => {
     if (!showFiles && n.type === 'file') return false;
@@ -178,10 +183,15 @@ export function buildClusteredSubgraph(
   let remainingBudget = MAX_RENDERED_NODES - sortedGroups.length;
   for (const group of sortedGroups) {
     const isExpanded = expandedClusters.has(group.key);
+    const hasPinned = group.items.some((item) => pinnedNodeIds.has(item.id));
     const fitsBudget =
       group.items.length <= 6 || (isExpanded && group.items.length <= remainingBudget + 1);
 
-    if (isExpanded || (fitsBudget && selectedNodes.length + group.items.length <= MAX_RENDERED_NODES)) {
+    if (
+      isExpanded ||
+      hasPinned ||
+      (fitsBudget && selectedNodes.length + group.items.length <= MAX_RENDERED_NODES)
+    ) {
       for (const item of group.items) {
         selectedNodes.push({ ...item, kind: 'graphNode' });
       }

@@ -71,3 +71,11 @@
 .monaco-range-lines-margin {
   border-left: 3px solid #7c5cff;
 }
+
+.monaco-range-highlight-cyan {
+  background-color: rgba(34, 211, 238, 0.16) !important;
+}
+
+.monaco-range-lines-margin-cyan {
+  border-left: 3px solid #22d3ee;
+}
