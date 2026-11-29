@@ -1,5 +1,8 @@
 import { createStoryboardToolExecutor, STORYBOARD_TOOLS } from './agentTools.js';
-import { buildFallbackStoryboard } from './fallbackStoryboard.js';
+import {
+  buildFallbackStoryboard,
+  buildFallbackTourStoryboard,
+} from './fallbackStoryboard.js';
 import {
   callGroqWithBackoff,
   createGroqClient,
@@ -18,6 +21,20 @@ Read the relevant source code lines with read_code before writing step narration
 Order steps cleanly through the architecture (request steps first, followed by response steps where appropriate).
 Finish by calling submit_storyboard with your final title, summary, and verified steps.`;
 
+const TOUR_SYSTEM_PROMPT = `You are CodeAtlas's Guided Tour director.
+Create a concise, engaging 6 to 8 step "project trailer" Storyboard that introduces the codebase across four acts:
+1. Overview / Entry: entry page, app shell, or backend bootstrap
+2. Auth / Security: login/register route, middleware, or auth controller
+3. Main Feature Flow: primary UI component/page -> API call -> route -> controller
+4. Data Model: Mongoose schema/model and database collection
+
+RULES:
+- Answer ONLY using facts from the provided project graph and tools (search_nodes, get_node, get_neighbors, read_code, list_flows).
+- Inspect key files with read_code so step narrations reference concrete handlers, schemas, middleware, and components.
+- Target 6 to 8 steps in narrative order (or as many valid verified steps as exist in small projects).
+- NEVER invent or guess a nodeId, file path, or line range. Every step MUST exist in the graph and files.
+- Finish by calling submit_storyboard with the trailer title, summary, and verified steps.`;
+
 function safeJsonParse(raw) {
   if (raw && typeof raw === 'object') return { ok: true, value: raw };
   try {
@@ -28,29 +45,25 @@ function safeJsonParse(raw) {
 }
 
 /**
- * Runs the single tool-calling Groq agent loop with repair rounds and deterministic fallback.
+ * Shared single tool-calling Groq agent loop with validation, repair rounds, and deterministic fallback.
  */
-export async function runAskStoryboardAgent({
+async function runStoryboardLoop({
   projectId,
-  question,
+  systemPrompt,
+  userMessagePayload,
   graph,
   files,
+  buildFallback,
+  logTag = '[ai:ask]',
   groqClient = createGroqClient(),
   model = getGroqModel(),
 }) {
   const nodeMap = new Map((graph?.nodes || []).map((n) => [n.id, n]));
   const fileMap = new Map((files || []).map((f) => [f.path, f]));
 
-  const retrieval = retrieveGraphContext(question, graph);
-
   // If GROQ_API_KEY is not configured, return verified deterministic fallback cleanly
   if (!groqClient) {
-    const fallback = buildFallbackStoryboard({
-      question,
-      graph,
-      fileMap,
-      retrieval,
-    });
+    const fallback = buildFallback({ graph, fileMap });
     return {
       storyboard: fallback,
       toolTrace: [],
@@ -63,14 +76,10 @@ export async function runAskStoryboardAgent({
   const { runTool } = createStoryboardToolExecutor({ graph, nodeMap, fileMap });
 
   const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'system', content: systemPrompt },
     {
       role: 'user',
-      content: JSON.stringify({
-        question,
-        contextTokenBudget: retrieval.estimatedTokens,
-        graphContext: retrieval.contextPayload,
-      }),
+      content: JSON.stringify(userMessagePayload),
     },
   ];
 
@@ -201,7 +210,7 @@ export async function runAskStoryboardAgent({
     }
 
     if (acceptedStoryboard) {
-      console.info('[ai:ask]', {
+      console.info(logTag, {
         projectId: String(projectId),
         model,
         source: 'ai',
@@ -224,14 +233,9 @@ export async function runAskStoryboardAgent({
   }
 
   // Deterministic fallback if loop ends without a valid storyboard
-  const fallback = buildFallbackStoryboard({
-    question,
-    graph,
-    fileMap,
-    retrieval,
-  });
+  const fallback = buildFallback({ graph, fileMap });
 
-  console.info('[ai:ask]', {
+  console.info(logTag, {
     projectId: String(projectId),
     model,
     source: 'fallback',
@@ -247,4 +251,76 @@ export async function runAskStoryboardAgent({
     repairRounds,
     usage,
   };
+}
+
+/**
+ * Runs the single tool-calling Groq agent loop for user codebase questions.
+ */
+export async function runAskStoryboardAgent({
+  projectId,
+  question,
+  graph,
+  files,
+  groqClient = createGroqClient(),
+  model = getGroqModel(),
+}) {
+  const retrieval = retrieveGraphContext(question, graph);
+  return runStoryboardLoop({
+    projectId,
+    systemPrompt: SYSTEM_PROMPT,
+    userMessagePayload: {
+      question,
+      contextTokenBudget: retrieval.estimatedTokens,
+      graphContext: retrieval.contextPayload,
+    },
+    graph,
+    files,
+    buildFallback: ({ graph: g, fileMap: fm }) =>
+      buildFallbackStoryboard({
+        question,
+        graph: g,
+        fileMap: fm,
+        retrieval,
+      }),
+    logTag: '[ai:ask]',
+    groqClient,
+    model,
+  });
+}
+
+/**
+ * Runs the shared tool-calling Groq agent loop to produce a 6-8 step Guided Tour trailer.
+ */
+export async function runTourStoryboardAgent({
+  projectId,
+  projectName = 'Project',
+  graph,
+  files,
+  groqClient = createGroqClient(),
+  model = getGroqModel(),
+}) {
+  const retrieval = retrieveGraphContext(
+    'overview app server entry auth login register middleware main feature route controller model schema collection',
+    graph
+  );
+  return runStoryboardLoop({
+    projectId,
+    systemPrompt: TOUR_SYSTEM_PROMPT,
+    userMessagePayload: {
+      goal: `Create a 6-8 step guided project trailer tour for "${projectName}" covering overview -> auth -> main feature -> data model.`,
+      contextTokenBudget: retrieval.estimatedTokens,
+      graphContext: retrieval.contextPayload,
+    },
+    graph,
+    files,
+    buildFallback: ({ graph: g, fileMap: fm }) =>
+      buildFallbackTourStoryboard({
+        projectName,
+        graph: g,
+        fileMap: fm,
+      }),
+    logTag: '[ai:tour]',
+    groqClient,
+    model,
+  });
 }

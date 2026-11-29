@@ -8,6 +8,7 @@ import {
   Code2,
   FileCode2,
   Loader2,
+  Lock,
   X,
 } from 'lucide-react';
 import { NODE_TYPE_ICONS } from './ArchitectureNode';
@@ -35,6 +36,7 @@ function defineDarkTheme(monaco) {
 export default function NodeDetailPanel({
   node,
   graph,
+  showCode = true,
   fileCache,
   loadingPaths,
   errorPaths,
@@ -48,15 +50,15 @@ export default function NodeDetailPanel({
   const decorationsRef = useRef(null);
 
   const filePath = node?.file || '';
-  const fileData = filePath ? fileCache[filePath] : null;
-  const isLoadingFile = filePath ? Boolean(loadingPaths[filePath]) : false;
-  const fileError = filePath ? errorPaths[filePath] : '';
+  const fileData = showCode && filePath ? fileCache[filePath] : null;
+  const isLoadingFile = showCode && filePath ? Boolean(loadingPaths[filePath]) : false;
+  const fileError = showCode && filePath ? errorPaths[filePath] : '';
 
   useEffect(() => {
-    if (filePath && !fileData && !isLoadingFile && !fileError) {
+    if (showCode && filePath && !fileData && !isLoadingFile && !fileError && onLoadFile) {
       onLoadFile(filePath);
     }
-  }, [filePath, fileData, isLoadingFile, fileError, onLoadFile]);
+  }, [showCode, filePath, fileData, isLoadingFile, fileError, onLoadFile]);
 
   const connections = useMemo(() => {
     if (!node || !graph) return { incoming: [], outgoing: [] };
@@ -171,7 +173,7 @@ export default function NodeDetailPanel({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {node.file && (
+          {node.file && showCode && onOpenInFiles && (
             <button
               type="button"
               onClick={() => onOpenInFiles(node.file)}
@@ -244,20 +246,35 @@ export default function NodeDetailPanel({
       </div>
 
       <div className="relative min-h-0 flex-1 bg-[#090A0F]">
-        {!filePath && (
+        {!showCode && (
+          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-400">
+              <Lock className="h-4 w-4 text-[#7C5CFF]" />
+            </div>
+            <p className="mt-3 text-xs font-medium text-zinc-200">
+              Source code hidden by owner
+            </p>
+            <p className="mt-1 max-w-xs text-[11px] text-zinc-500">
+              Line reference: {node.file}:{node.startLine}
+              {node.endLine && node.endLine !== node.startLine ? `-${node.endLine}` : ''}.
+            </p>
+          </div>
+        )}
+
+        {showCode && !filePath && (
           <div className="flex h-full items-center justify-center p-6 text-xs text-zinc-500">
             This node has no associated source file.
           </div>
         )}
 
-        {filePath && isLoadingFile && (
+        {showCode && filePath && isLoadingFile && (
           <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-300">
             <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
             <span>Loading {filePath}...</span>
           </div>
         )}
 
-        {filePath && !isLoadingFile && fileError && (
+        {showCode && filePath && !isLoadingFile && fileError && (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <AlertCircle className="h-6 w-6 text-red-400" />
             <p className="mt-2 text-xs text-red-300">{fileError}</p>
@@ -271,7 +288,7 @@ export default function NodeDetailPanel({
           </div>
         )}
 
-        {filePath && !isLoadingFile && !fileError && fileData && (
+        {showCode && filePath && !isLoadingFile && !fileError && fileData && (
           <Editor
             height="100%"
             path={`inspector:${fileData.path}`}

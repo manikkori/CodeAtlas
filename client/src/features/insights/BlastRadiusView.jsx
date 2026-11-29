@@ -384,8 +384,9 @@ function BlastRadiusInner({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onOpenInFiles(node.file)}
-                          className="mt-0.5 flex items-center gap-1 truncate font-mono text-[10px] text-zinc-400 hover:text-white"
+                          disabled={!onOpenInFiles}
+                          onClick={() => onOpenInFiles?.(node.file)}
+                          className="mt-0.5 flex items-center gap-1 truncate font-mono text-[10px] text-zinc-400 enabled:hover:text-white disabled:cursor-default"
                         >
                           <FileCode2 className="h-3 w-3 shrink-0" />
                           <span className="truncate">

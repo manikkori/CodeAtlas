@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import dagre from '@dagrejs/dagre';
 import {
   Background,
@@ -10,6 +10,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Database, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import MapExportButtons from '../../components/MapExportButtons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import ErTableNode, { ER_NODE_WIDTH, getErNodeHeight } from './ErTableNode';
 
@@ -26,6 +27,8 @@ function DataModelInner({
   onOpenInFiles,
 }) {
   const reducedMotion = useReducedMotion();
+  const mapContainerRef = useRef(null);
+  const [rfInstance, setRfInstance] = useState(null);
   const [selectedModelId, setSelectedModelId] = useState('');
 
   const { rfNodes, rfEdges, modelCount, refCount } = useMemo(() => {
@@ -203,14 +206,20 @@ function DataModelInner({
           <span>{modelCount} models</span>
           <span className="text-zinc-600">|</span>
           <span className="text-[#22D3EE]">{refCount} ref relations</span>
+          <MapExportButtons
+            getContainer={() => mapContainerRef.current}
+            rfInstance={rfInstance}
+            filenameBase="codeatlas-data-model"
+          />
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div ref={mapContainerRef} className="relative min-h-0 flex-1">
         <ReactFlow
           nodes={rfNodes}
           edges={rfEdges}
           nodeTypes={NODE_TYPES}
+          onInit={setRfInstance}
           fitView
           fitViewOptions={{ padding: 0.25 }}
           minZoom={0.2}

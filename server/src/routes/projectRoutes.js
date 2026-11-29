@@ -13,6 +13,12 @@ import {
   getProjectTree,
   listProjects,
 } from '../controllers/projectController.js';
+import {
+  createProjectTour,
+  exportProjectArchitecture,
+  getProjectTour,
+  updateProjectShare,
+} from '../controllers/shareController.js';
 import { requireApiAuth } from '../middleware/requireApiAuth.js';
 import { MAX_ZIP_BYTES } from '../services/projectFilter.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -65,5 +71,9 @@ router.get('/:id/file', asyncHandler(getProjectFile));
 router.post('/:id/analyze', asyncHandler(analyzeProject));
 router.get('/:id/graph', asyncHandler(getGraph));
 router.post('/:id/ask', askRateLimiter, asyncHandler(askProject));
+router.get('/:id/tour', asyncHandler(getProjectTour));
+router.post('/:id/tour', askRateLimiter, asyncHandler(createProjectTour));
+router.patch('/:id/share', asyncHandler(updateProjectShare));
+router.post('/:id/export/architecture', asyncHandler(exportProjectArchitecture));
 
 export default router;

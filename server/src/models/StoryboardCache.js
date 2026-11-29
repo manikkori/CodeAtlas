@@ -19,6 +19,11 @@ const storyboardCacheSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    kind: {
+      type: String,
+      enum: ['ask', 'tour'],
+      default: 'ask',
+    },
     storyboard: {
       type: Object,
       required: true,
@@ -45,6 +50,7 @@ storyboardCacheSchema.index(
   { projectId: 1, graphVersion: 1, normalizedQuestion: 1 },
   { unique: true }
 );
+storyboardCacheSchema.index({ projectId: 1, graphVersion: 1, kind: 1, createdAt: -1 });
 
 export const StoryboardCache =
   mongoose.models.StoryboardCache ||

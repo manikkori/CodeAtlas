@@ -31,6 +31,7 @@ export default function FlowsView({
   analyzing,
   onRunAnalysis,
   initialFlowId = '',
+  showCode = true,
   fileCache,
   loadingPaths,
   errorPaths,
@@ -242,6 +243,7 @@ export default function FlowsView({
         graph={graph}
         playableFlow={playableFlow}
         autoPlay={autoPlayNext}
+        showCode={showCode}
         fileCache={fileCache}
         loadingPaths={loadingPaths}
         errorPaths={errorPaths}

@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import healthRoutes from './routes/healthRoutes.js';
 import meRoutes from './routes/meRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
+import publicShareRoutes from './routes/publicShareRoutes.js';
 import { AppError } from './utils/AppError.js';
 import { normalizeOrigin, parseAllowedOrigins } from './utils/env.js';
 
@@ -26,8 +27,23 @@ export function createApp({
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: { action: 'deny' },
+      contentSecurityPolicy: {
+        directives: {
+          frameAncestors: ["'none'"],
+        },
+      },
     })
   );
+
+  // Allow framing only on /embed/* routes.
+  app.use((req, res, next) => {
+    if (req.path === '/embed' || req.path.startsWith('/embed/')) {
+      res.removeHeader('X-Frame-Options');
+      res.setHeader('Content-Security-Policy', 'frame-ancestors *');
+    }
+    next();
+  });
 
   app.use(
     cors({
@@ -74,8 +90,9 @@ export function createApp({
     );
   }
 
-  // Health endpoint responds even before Clerk checks or during wake-up pings.
+  // Health and public share endpoints work without Clerk session auth.
   app.use('/api/health', healthRoutes);
+  app.use('/api/share', publicShareRoutes);
 
   if (authMiddleware) {
     app.use(authMiddleware);

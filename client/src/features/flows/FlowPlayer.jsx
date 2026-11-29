@@ -39,6 +39,7 @@ function FlowPlayerInner({
   playableFlow,
   autoPlay = false,
   requestedStep = null,
+  showCode = true,
   fileCache,
   loadingPaths,
   errorPaths,
@@ -429,6 +430,7 @@ function FlowPlayerInner({
       <FlowStepPanel
         playableFlow={playableFlow}
         stepIndex={stepIndex}
+        showCode={showCode}
         fileCache={fileCache}
         loadingPaths={loadingPaths}
         errorPaths={errorPaths}

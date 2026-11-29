@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   Controls,
@@ -20,6 +20,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import MapExportButtons from '../../components/MapExportButtons';
 import ArchitectureNode from './ArchitectureNode';
 import ClusterNode from './ClusterNode';
 import {
@@ -85,12 +86,15 @@ function ArchitectureMapInner({
   graphError,
   analyzing,
   onRunAnalysis,
+  showCode = true,
+  readOnly = false,
   fileCache,
   loadingPaths,
   errorPaths,
   onLoadFile,
   onOpenInFiles,
 }) {
+  const mapContainerRef = useRef(null);
   const [rfInstance, setRfInstance] = useState(null);
   const [savedViewport] = useState(() => readSavedViewport(projectId));
 
@@ -288,19 +292,21 @@ function ArchitectureMapInner({
           <p className="mt-1.5 text-sm text-zinc-400">
             {graphError || 'Analyze this project to map its architecture lanes.'}
           </p>
-          <button
-            type="button"
-            disabled={analyzing}
-            onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
-          >
-            {analyzing ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            {analyzing ? 'Analyzing...' : 'Run analysis'}
-          </button>
+          {!readOnly && onRunAnalysis && (
+            <button
+              type="button"
+              disabled={analyzing}
+              onClick={onRunAnalysis}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            >
+              {analyzing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              {analyzing ? 'Analyzing...' : 'Run analysis'}
+            </button>
+          )}
         </div>
       </div>
     );
@@ -402,6 +408,12 @@ function ArchitectureMapInner({
             Show files
           </button>
 
+          <MapExportButtons
+            getContainer={() => mapContainerRef.current}
+            rfInstance={rfInstance}
+            filenameBase="codeatlas-architecture"
+          />
+
           <button
             type="button"
             onClick={() =>
@@ -416,7 +428,7 @@ function ArchitectureMapInner({
       </div>
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <div className="relative min-w-0 flex-1">
+        <div ref={mapContainerRef} className="relative min-w-0 flex-1">
           {subgraph.nodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6 text-center">
               <div className="glass-panel max-w-sm rounded-2xl p-6">
@@ -523,6 +535,7 @@ function ArchitectureMapInner({
             <NodeDetailPanel
               node={selectedNode}
               graph={graph}
+              showCode={showCode}
               fileCache={fileCache}
               loadingPaths={loadingPaths}
               errorPaths={errorPaths}

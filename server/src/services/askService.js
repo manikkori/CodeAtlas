@@ -6,10 +6,11 @@ import { StoryboardCache } from '../models/StoryboardCache.js';
 import { runProjectAnalysis } from './analysisService.js';
 
 export function normalizeQuestion(question) {
-  return String(question || '')
+  const normalized = String(question || '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ');
+  return normalized === '__tour__' ? 'ask:__tour__' : normalized;
 }
 
 /**
@@ -79,6 +80,7 @@ export async function askProjectQuestion(
           graphVersion,
           normalizedQuestion,
           question: question.trim(),
+          kind: 'ask',
           storyboard: result.storyboard,
           toolTrace: result.toolTrace,
           usage: result.usage,

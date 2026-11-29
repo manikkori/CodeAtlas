@@ -4,7 +4,9 @@ import {
   AlertCircle,
   ArrowLeft,
   Code2,
+  Compass,
   Database,
+  Download,
   FileArchive,
   Folder,
   GitBranch,
@@ -17,16 +19,20 @@ import {
   PanelLeftOpen,
   Radar,
   Route,
+  Share2,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import ArchitectureView from '../features/architecture/ArchitectureView';
 import AskView from '../features/ask/AskView';
+import ExportModal from '../features/export/ExportModal';
 import FlowsView from '../features/flows/FlowsView';
 import ApiMapView from '../features/insights/ApiMapView';
 import BlastRadiusView from '../features/insights/BlastRadiusView';
 import DataModelView from '../features/insights/DataModelView';
 import HealthView from '../features/insights/HealthView';
 import OverviewTab from '../features/overview/OverviewTab';
+import ShareModal from '../features/share/ShareModal';
+import GuidedTourModal from '../features/tour/GuidedTourModal';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
 import { api, extractApiErrorMessage } from '../lib/api';
@@ -95,6 +101,13 @@ export default function ProjectPage() {
   const [loadingPaths, setLoadingPaths] = useState({});
   const [errorPaths, setErrorPaths] = useState({});
 
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourData, setTourData] = useState(null);
+  const [loadingTour, setLoadingTour] = useState(false);
+  const [tourError, setTourError] = useState('');
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+
   const loadFile = useCallback(
     async (filePath) => {
       if (!filePath || fileCache[filePath]) return;
@@ -152,12 +165,35 @@ export default function ProjectPage() {
         setProject(res.data.project);
       }
       setGraph(res.data.graph || null);
+      setTourData(null);
     } catch (err) {
       setGraphError(extractApiErrorMessage(err));
     } finally {
       setAnalyzing(false);
     }
   }, [id]);
+
+  const handleOpenTour = useCallback(
+    async (refresh = false) => {
+      setTourOpen(true);
+      if (!refresh && tourData) return;
+      setLoadingTour(true);
+      setTourError('');
+      try {
+        const res = await api.post(
+          `/api/projects/${id}/tour`,
+          { refresh },
+          { timeout: 60000 }
+        );
+        setTourData(res.data?.storyboard || null);
+      } catch (err) {
+        setTourError(extractApiErrorMessage(err));
+      } finally {
+        setLoadingTour(false);
+      }
+    },
+    [id, tourData]
+  );
 
   function handleCloseTab(targetPath) {
     setOpenTabs((prev) => {
@@ -181,6 +217,7 @@ export default function ProjectPage() {
       setProjectError('');
       setGraphError('');
       setGraph(null);
+      setTourData(null);
       setOpenTabs([]);
       setActivePath('');
       setFileCache({});
@@ -363,14 +400,45 @@ export default function ProjectPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-xs text-zinc-400">
-          <span>{project.stats?.fileCount || 0} files</span>
-          <span className="text-zinc-600">|</span>
-          <span>{project.stats?.totalLines || 0} lines</span>
-          <span className="hidden text-zinc-600 sm:inline">|</span>
-          <span className="hidden sm:inline">
-            {formatBytes(project.stats?.totalSize || 0)}
-          </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="hidden items-center gap-2.5 font-mono text-xs text-zinc-400 xl:flex">
+            <span>{project.stats?.fileCount || 0} files</span>
+            <span className="text-zinc-600">|</span>
+            <span>{project.stats?.totalLines || 0} lines</span>
+            <span className="text-zinc-600">|</span>
+            <span>{formatBytes(project.stats?.totalSize || 0)}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleOpenTour(false)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-2.5 py-1.5 text-xs font-medium text-white shadow-sm shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF]"
+          >
+            <Compass className="h-3.5 w-3.5" />
+            Guided tour
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShareModalOpen(true)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              project.isPublic
+                ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20'
+                : 'border-white/10 bg-white/4 text-zinc-200 hover:border-white/25 hover:text-white'
+            }`}
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            {project.isPublic ? 'Shared' : 'Share'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExportModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#22D3EE]/50 hover:text-white"
+          >
+            <Download className="h-3.5 w-3.5 text-[#22D3EE]" />
+            Export
+          </button>
         </div>
       </div>
 
@@ -507,6 +575,39 @@ export default function ProjectPage() {
           </section>
         </div>
       )}
+
+      <GuidedTourModal
+        isOpen={tourOpen}
+        onClose={() => setTourOpen(false)}
+        projectName={project.name}
+        graph={graph}
+        tour={tourData}
+        loading={loadingTour}
+        error={tourError}
+        canRefresh
+        onRefreshTour={() => handleOpenTour(true)}
+        showCode
+        fileCache={fileCache}
+        loadingPaths={loadingPaths}
+        errorPaths={errorPaths}
+        onLoadFile={loadFile}
+        onOpenInFiles={handleOpenFileInCode}
+      />
+
+      <ShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        project={project}
+        onProjectUpdated={(updated) => setProject(updated)}
+      />
+
+      <ExportModal
+        isOpen={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        project={project}
+        activeTab={activeTab}
+        onSwitchToArchitecture={() => setActiveTab('architecture')}
+      />
     </div>
   );
 }

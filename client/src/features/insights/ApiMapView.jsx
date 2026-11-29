@@ -328,11 +328,12 @@ function ApiMapInner({
                       <td className="px-4 py-3 font-mono text-zinc-100">
                         <button
                           type="button"
+                          disabled={!onOpenInFiles}
                           onClick={(e) => {
                             e.stopPropagation();
-                            onOpenInFiles(ep.file);
+                            onOpenInFiles?.(ep.file);
                           }}
-                          className="hover:text-[#22D3EE] hover:underline"
+                          className="enabled:hover:text-[#22D3EE] enabled:hover:underline disabled:cursor-default"
                         >
                           {ep.path}
                         </button>
@@ -347,11 +348,12 @@ function ApiMapInner({
                               <button
                                 key={`${ep.id}-${mw.id}`}
                                 type="button"
+                                disabled={!onOpenInFiles}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onOpenInFiles(mw.file);
+                                  onOpenInFiles?.(mw.file);
                                 }}
-                                className="rounded border border-amber-400/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-200 hover:bg-amber-500/20"
+                                className="rounded border border-amber-400/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-200 enabled:hover:bg-amber-500/20 disabled:cursor-default"
                               >
                                 {mw.label}
                               </button>
@@ -385,11 +387,12 @@ function ApiMapInner({
                               <button
                                 key={`${ep.id}-${caller.id}`}
                                 type="button"
+                                disabled={!onOpenInFiles}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onOpenInFiles(caller.file);
+                                  onOpenInFiles?.(caller.file);
                                 }}
-                                className="rounded border border-sky-400/35 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] text-sky-200 hover:bg-sky-500/20"
+                                className="rounded border border-sky-400/35 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] text-sky-200 enabled:hover:bg-sky-500/20 disabled:cursor-default"
                               >
                                 {caller.label}
                               </button>
@@ -402,11 +405,12 @@ function ApiMapInner({
                         {ep.controller ? (
                           <button
                             type="button"
+                            disabled={!onOpenInFiles}
                             onClick={(e) => {
                               e.stopPropagation();
-                              onOpenInFiles(ep.controller.file);
+                              onOpenInFiles?.(ep.controller.file);
                             }}
-                            className="hover:text-white"
+                            className="enabled:hover:text-white disabled:cursor-default"
                           >
                             {ep.controller.label}
                           </button>

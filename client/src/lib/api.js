@@ -98,11 +98,15 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use(async (config) => {
-  if (authTokenGetter) {
-    const token = await authTokenGetter();
-    if (token) {
-      config.headers = config.headers || {};
-      config.headers.Authorization = `Bearer ${token}`;
+  if (authTokenGetter && !config.skipAuth) {
+    try {
+      const token = await authTokenGetter();
+      if (token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {
+      // Public routes continue without an auth token if session retrieval fails.
     }
   }
   return config;

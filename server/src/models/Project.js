@@ -42,6 +42,19 @@ const projectSchema = new mongoose.Schema(
       default: Date.now,
       immutable: true,
     },
+    isPublic: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    showCodeInShare: {
+      type: Boolean,
+      default: false,
+    },
+    shareId: {
+      type: String,
+      trim: true,
+    },
   },
   {
     versionKey: false,
@@ -49,6 +62,7 @@ const projectSchema = new mongoose.Schema(
 );
 
 projectSchema.index({ ownerId: 1, createdAt: -1 });
+projectSchema.index({ shareId: 1 }, { unique: true, sparse: true });
 
 export const Project =
   mongoose.models.Project || mongoose.model('Project', projectSchema);

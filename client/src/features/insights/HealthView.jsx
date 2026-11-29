@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dagre from '@dagrejs/dagre';
 import {
   Background,
@@ -22,6 +22,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import MapExportButtons from '../../components/MapExportButtons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import HealthNode from './HealthNode';
 import { analyzeCodebaseHealth } from './healthAnalysis';
@@ -77,6 +78,7 @@ function HealthInner({
   onOpenInFiles,
 }) {
   const reducedMotion = useReducedMotion();
+  const mapContainerRef = useRef(null);
   const [rfInstance, setRfInstance] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'cycles' | 'unused' | 'complex'
@@ -398,6 +400,12 @@ function HealthInner({
               </button>
             )}
 
+            <MapExportButtons
+              getContainer={() => mapContainerRef.current}
+              rfInstance={rfInstance}
+              filenameBase="codeatlas-health"
+            />
+
             <button
               type="button"
               onClick={() => fitNodes()}
@@ -411,7 +419,7 @@ function HealthInner({
         </div>
 
         {/* Graph */}
-        <div className="relative min-h-0 flex-1">
+        <div ref={mapContainerRef} className="relative min-h-0 flex-1">
           {rfNodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6">
               <div className="glass-panel rounded-2xl px-6 py-5 text-center">
@@ -499,14 +507,16 @@ function HealthInner({
                   {selectedFile.inDegree} in / {selectedFile.outDegree} out
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenInFiles(selectedFile.file, 1)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#6D4AFF]"
-              >
-                <Code2 className="h-3.5 w-3.5" />
-                Open file
-              </button>
+              {onOpenInFiles && (
+                <button
+                  type="button"
+                  onClick={() => onOpenInFiles(selectedFile.file, 1)}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#6D4AFF]"
+                >
+                  <Code2 className="h-3.5 w-3.5" />
+                  Open file
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -617,8 +627,9 @@ function HealthInner({
                           <button
                             key={filePath}
                             type="button"
-                            onClick={() => onOpenInFiles(filePath, 1)}
-                            className="rounded border border-white/10 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300 hover:border-[#7C5CFF]/50 hover:text-white"
+                            disabled={!onOpenInFiles}
+                            onClick={() => onOpenInFiles?.(filePath, 1)}
+                            className="rounded border border-white/10 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300 enabled:hover:border-[#7C5CFF]/50 enabled:hover:text-white disabled:cursor-default"
                           >
                             {filePath.split('/').pop()}
                           </button>
@@ -673,14 +684,16 @@ function HealthInner({
                         {file.loc} LOC | C:{file.complexity}
                       </p>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenInFiles(file.file, 1)}
-                      title="Open in code viewer"
-                      className="shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 hover:border-[#7C5CFF]/50 hover:text-white"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                    </button>
+                    {onOpenInFiles && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenInFiles(file.file, 1)}
+                        title="Open in code viewer"
+                        className="shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 hover:border-[#7C5CFF]/50 hover:text-white"
+                      >
+                        <Code2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -724,14 +737,16 @@ function HealthInner({
                           {file.file}
                         </span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenInFiles(file.file, 1)}
-                        title="Open in code viewer"
-                        className="shrink-0 rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
-                      >
-                        <Code2 className="h-3.5 w-3.5" />
-                      </button>
+                      {onOpenInFiles && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenInFiles(file.file, 1)}
+                          title="Open in code viewer"
+                          className="shrink-0 rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+                        >
+                          <Code2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
 
                     <div className="mt-1.5 flex items-center gap-2">

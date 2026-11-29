@@ -6,6 +6,7 @@ import {
   Code2,
   FileCode2,
   Loader2,
+  Lock,
 } from 'lucide-react';
 import { NODE_TYPE_ICONS } from '../architecture/ArchitectureNode';
 import { NODE_TYPE_STYLES } from '../architecture/graphLayout';
@@ -32,6 +33,7 @@ function defineDarkTheme(monaco) {
 export default function FlowStepPanel({
   playableFlow,
   stepIndex,
+  showCode = true,
   fileCache,
   loadingPaths,
   errorPaths,
@@ -46,15 +48,15 @@ export default function FlowStepPanel({
   const steps = playableFlow?.steps || [];
   const step = steps[stepIndex] || null;
   const filePath = step?.file || '';
-  const fileData = filePath ? fileCache[filePath] : null;
-  const isLoadingFile = filePath ? Boolean(loadingPaths[filePath]) : false;
-  const fileError = filePath ? errorPaths[filePath] : '';
+  const fileData = showCode && filePath ? fileCache[filePath] : null;
+  const isLoadingFile = showCode && filePath ? Boolean(loadingPaths[filePath]) : false;
+  const fileError = showCode && filePath ? errorPaths[filePath] : '';
 
   useEffect(() => {
-    if (filePath && !fileData && !isLoadingFile && !fileError) {
+    if (showCode && filePath && !fileData && !isLoadingFile && !fileError && onLoadFile) {
       onLoadFile(filePath);
     }
-  }, [filePath, fileData, isLoadingFile, fileError, onLoadFile]);
+  }, [showCode, filePath, fileData, isLoadingFile, fileError, onLoadFile]);
 
   const applyStepHighlight = useCallback(() => {
     const editor = editorRef.current;
@@ -154,7 +156,7 @@ export default function FlowStepPanel({
             </span>
           </div>
 
-          {step.file && (
+          {step.file && showCode && onOpenInFiles && (
             <button
               type="button"
               onClick={() => onOpenInFiles(step.file)}
@@ -180,17 +182,26 @@ export default function FlowStepPanel({
           </p>
         </motion.div>
 
-        {step.file && (
-          <button
-            type="button"
-            onClick={() => onOpenInFiles(step.file)}
-            title={lineRangeText}
-            className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#22D3EE] transition hover:border-[#22D3EE]/50"
-          >
-            <FileCode2 className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{lineRangeText}</span>
-          </button>
-        )}
+        {step.file &&
+          (showCode && onOpenInFiles ? (
+            <button
+              type="button"
+              onClick={() => onOpenInFiles(step.file)}
+              title={lineRangeText}
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#22D3EE] transition hover:border-[#22D3EE]/50"
+            >
+              <FileCode2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{lineRangeText}</span>
+            </button>
+          ) : (
+            <div
+              title={lineRangeText}
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#22D3EE]"
+            >
+              <FileCode2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{lineRangeText}</span>
+            </div>
+          ))}
       </div>
 
       <div className="max-h-36 overflow-y-auto border-b border-white/8 p-2">
@@ -229,20 +240,34 @@ export default function FlowStepPanel({
       </div>
 
       <div className="relative min-h-0 flex-1 bg-[#090A0F]">
-        {!filePath && (
+        {!showCode && (
+          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-400">
+              <Lock className="h-4 w-4 text-[#7C5CFF]" />
+            </div>
+            <p className="mt-3 text-xs font-medium text-zinc-200">
+              Source code hidden by owner
+            </p>
+            <p className="mt-1 max-w-xs text-[11px] text-zinc-500">
+              Showing graph step narration and code location ({lineRangeText}).
+            </p>
+          </div>
+        )}
+
+        {showCode && !filePath && (
           <div className="flex h-full items-center justify-center p-6 text-xs text-zinc-500">
             No source file attached to this step.
           </div>
         )}
 
-        {filePath && isLoadingFile && (
+        {showCode && filePath && isLoadingFile && (
           <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-300">
             <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
             <span>Loading {filePath}...</span>
           </div>
         )}
 
-        {filePath && !isLoadingFile && fileError && (
+        {showCode && filePath && !isLoadingFile && fileError && (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <AlertCircle className="h-6 w-6 text-red-400" />
             <p className="mt-2 text-xs text-red-300">{fileError}</p>
@@ -256,7 +281,7 @@ export default function FlowStepPanel({
           </div>
         )}
 
-        {filePath && !isLoadingFile && !fileError && fileData && (
+        {showCode && filePath && !isLoadingFile && !fileError && fileData && (
           <Editor
             height="100%"
             path={`flow-inspector:${fileData.path}`}

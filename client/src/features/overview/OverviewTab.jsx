@@ -23,6 +23,7 @@ export default function OverviewTab({
   loadingGraph,
   graphError,
   analyzing,
+  readOnly = false,
   onRunAnalysis,
   onOpenFileInCode,
   onPlayFlow,
@@ -58,19 +59,21 @@ export default function OverviewTab({
             {graphError ||
               'Run static analysis to extract components, routes, models, and deterministic flows.'}
           </p>
-          <button
-            type="button"
-            disabled={analyzing}
-            onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
-          >
-            {analyzing ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            {analyzing ? 'Analyzing...' : 'Run analysis'}
-          </button>
+          {!readOnly && onRunAnalysis && (
+            <button
+              type="button"
+              disabled={analyzing}
+              onClick={onRunAnalysis}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            >
+              {analyzing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              {analyzing ? 'Analyzing...' : 'Run analysis'}
+            </button>
+          )}
         </div>
       </div>
     );
@@ -138,17 +141,19 @@ export default function OverviewTab({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={analyzing}
-            onClick={onRunAnalysis}
-            className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 text-[#22D3EE] ${analyzing ? 'animate-spin' : ''}`}
-            />
-            {analyzing ? 'Analyzing...' : 'Re-analyze'}
-          </button>
+          {!readOnly && onRunAnalysis && (
+            <button
+              type="button"
+              disabled={analyzing}
+              onClick={onRunAnalysis}
+              className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 text-[#22D3EE] ${analyzing ? 'animate-spin' : ''}`}
+              />
+              {analyzing ? 'Analyzing...' : 'Re-analyze'}
+            </button>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -267,11 +272,12 @@ export default function OverviewTab({
                             )}
                             <button
                               type="button"
+                              disabled={!onOpenFileInCode}
                               onClick={() =>
-                                node.file && onOpenFileInCode(node.file)
+                                node.file && onOpenFileInCode?.(node.file)
                               }
                               title={`${node.type}: ${node.file}:${node.startLine}`}
-                              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/4 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white"
+                              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/4 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition enabled:hover:border-[#7C5CFF]/50 enabled:hover:text-white disabled:cursor-default"
                             >
                               <span className="text-zinc-500">{node.type}:</span>
                               <span>{node.label}</span>
@@ -301,8 +307,9 @@ export default function OverviewTab({
                 >
                   <button
                     type="button"
-                    onClick={() => onOpenFileInCode(w.file)}
-                    className="font-mono font-medium text-amber-200 hover:underline"
+                    disabled={!onOpenFileInCode}
+                    onClick={() => onOpenFileInCode?.(w.file)}
+                    className="font-mono font-medium text-amber-200 enabled:hover:underline disabled:cursor-default"
                   >
                     {w.file}
                   </button>
