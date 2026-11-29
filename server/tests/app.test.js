@@ -77,7 +77,7 @@ describe('CodeAtlas server API foundation', () => {
 
     const res = await request(app)
       .get('/api/me')
-      .set('Accept', 'text/html');
+      .set('Accept', 'application/json');
 
     expect(res.status).toBe(401);
     expect(res.headers.location).toBeUndefined();
