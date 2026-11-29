@@ -37,6 +37,8 @@ Create a **Web Service** on Render pointing to this repository with **Root Direc
 | `CLIENT_URL` | Comma-separated allowed Vercel frontend origins | `https://codeatlas.vercel.app` |
 | `CLERK_PUBLISHABLE_KEY` | Clerk Publishable Key (`pk_live_...` or `pk_test_...`) | `pk_test_...` |
 | `CLERK_SECRET_KEY` | Clerk Secret Key (`sk_live_...` or `sk_test_...`) | `sk_test_...` |
+| `GROQ_API_KEY` | Groq API key for AI storyboard Q&A | `gsk_...` |
+| `GROQ_MODEL` | Groq model identifier (defaults to `openai/gpt-oss-120b`) | `openai/gpt-oss-120b` |
 
 > Note: Render free-tier services sleep after inactivity. The client automatically shows a "Server is waking up" banner and retries timed-out requests.
 

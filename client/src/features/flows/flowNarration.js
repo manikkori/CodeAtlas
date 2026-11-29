@@ -132,6 +132,18 @@ export function buildPlayableFlow(flowOrStoryboard, graph) {
   const edgeMap = new Map((graph.edges || []).map((e) => [e.id, e]));
   const rawSteps = flowOrStoryboard.steps || [];
 
+  const findConnectingEdgeId = (fromId, toId) => {
+    if (!fromId || !toId) return null;
+    const candidates = (graph.edges || []).filter(
+      (e) =>
+        (e.from === fromId && e.to === toId) ||
+        (e.from === toId && e.to === fromId)
+    );
+    if (candidates.length === 0) return null;
+    const preferred = candidates.find((e) => e.type !== 'imports');
+    return (preferred || candidates[0]).id;
+  };
+
   const steps = rawSteps.map((step, index) => {
     const node = nodeMap.get(step.nodeId) || null;
     const prevNode =
@@ -140,14 +152,19 @@ export function buildPlayableFlow(flowOrStoryboard, graph) {
       index < rawSteps.length - 1
         ? nodeMap.get(rawSteps[index + 1]?.nodeId) || null
         : null;
-    const edge = step.edgeId ? edgeMap.get(step.edgeId) || null : null;
+    const resolvedEdgeId =
+      step.edgeId ||
+      (index > 0
+        ? findConnectingEdgeId(rawSteps[index - 1]?.nodeId, step.nodeId)
+        : null);
+    const edge = resolvedEdgeId ? edgeMap.get(resolvedEdgeId) || null : null;
     const direction = step.direction === 'response' ? 'response' : 'request';
 
     return {
       index,
       nodeId: step.nodeId,
       direction,
-      edgeId: step.edgeId || null,
+      edgeId: resolvedEdgeId,
       nodeType: node?.type || 'file',
       label: node?.label || step.title || step.nodeId,
       title: step.title || buildStepTitle(node, direction),

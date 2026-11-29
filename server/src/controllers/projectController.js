@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { Graph } from '../models/Graph.js';
 import { Project } from '../models/Project.js';
 import { ProjectFile } from '../models/ProjectFile.js';
+import { StoryboardCache } from '../models/StoryboardCache.js';
 import { getProjectGraph, runProjectAnalysis } from '../services/analysisService.js';
+import { askProjectQuestion } from '../services/askService.js';
 import { ingestPublicGitHubRepo } from '../services/githubIngest.js';
 import { assertSafeArchivePath } from '../services/projectFilter.js';
 import {
@@ -27,6 +29,14 @@ const uploadMetadataSchema = z.object({
 
 const fileQuerySchema = z.object({
   path: z.string().trim().min(1, 'Query parameter "path" is required.'),
+});
+
+const askBodySchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(2, 'Question must be at least 2 characters.')
+    .max(500, 'Question cannot exceed 500 characters.'),
 });
 
 function getUserId(req) {
@@ -134,10 +144,23 @@ export async function deleteProject(req, res) {
   await Promise.all([
     ProjectFile.deleteMany({ projectId: project._id }),
     Graph.deleteMany({ projectId: project._id }),
+    StoryboardCache.deleteMany({ projectId: project._id }),
   ]);
   await Project.deleteOne({ _id: project._id });
 
   res.json({ deleted: true, id: String(project._id) });
+}
+
+/**
+ * POST /api/projects/:id/ask — answers a codebase question with a grounded Storyboard.
+ */
+export async function askProject(req, res) {
+  const ownerId = getUserId(req);
+  const project = await getOwnedProject(req.params.id, ownerId);
+  const { question } = askBodySchema.parse(req.body || {});
+
+  const result = await askProjectQuestion(project._id, question);
+  res.json(result);
 }
 
 /**

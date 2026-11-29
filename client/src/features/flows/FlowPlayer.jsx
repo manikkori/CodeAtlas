@@ -38,6 +38,7 @@ function FlowPlayerInner({
   graph,
   playableFlow,
   autoPlay = false,
+  requestedStep = null,
   fileCache,
   loadingPaths,
   errorPaths,
@@ -61,6 +62,19 @@ function FlowPlayerInner({
     setStepIndex(0);
     setIsPlaying(Boolean(autoPlay && totalSteps > 1));
   }, [playableFlow?.id, autoPlay, totalSteps]);
+
+  // Allow parent callers (e.g., citation chips in AskView) to jump to a step
+  useEffect(() => {
+    if (
+      requestedStep &&
+      typeof requestedStep.index === 'number' &&
+      requestedStep.index >= 0 &&
+      requestedStep.index < totalSteps
+    ) {
+      setIsPlaying(false);
+      setStepIndex(requestedStep.index);
+    }
+  }, [requestedStep, totalSteps]);
 
   const stepDurationMs = Math.round(BASE_STEP_DURATION_MS / speed);
   const packetDurationMs = reducedMotion

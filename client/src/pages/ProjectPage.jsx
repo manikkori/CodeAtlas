@@ -11,6 +11,7 @@ import {
   GitMerge,
   LayoutGrid,
   Loader2,
+  MessageSquareText,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import ArchitectureView from '../features/architecture/ArchitectureView';
+import AskView from '../features/ask/AskView';
 import FlowsView from '../features/flows/FlowsView';
 import OverviewTab from '../features/overview/OverviewTab';
 import CodeViewer from '../features/viewer/CodeViewer';
@@ -31,6 +33,7 @@ const VIEW_TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid, active: true },
   { id: 'architecture', label: 'Architecture', icon: Network, active: true },
   { id: 'flows', label: 'Flows', icon: GitMerge, active: true },
+  { id: 'ask', label: 'Ask AI', icon: MessageSquareText, active: true },
   { id: 'blast', label: 'Blast radius', icon: Radar, active: false },
   { id: 'data-model', label: 'Data model', icon: Database, active: false },
   { id: 'api-map', label: 'API map', icon: Route, active: false },
@@ -413,7 +416,23 @@ export default function ProjectPage() {
         />
       )}
 
-      {!['overview', 'architecture', 'flows', 'files'].includes(activeTab) && (
+      {activeTab === 'ask' && (
+        <AskView
+          projectId={id}
+          graph={graph}
+          loadingGraph={loadingGraph}
+          graphError={graphError}
+          analyzing={analyzing}
+          onRunAnalysis={handleRunAnalysis}
+          fileCache={fileCache}
+          loadingPaths={loadingPaths}
+          errorPaths={errorPaths}
+          onLoadFile={loadFile}
+          onOpenInFiles={handleOpenFileInCode}
+        />
+      )}
+
+      {!['overview', 'architecture', 'flows', 'ask', 'files'].includes(activeTab) && (
         <div className="flex flex-1 items-center justify-center p-6">
           <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">

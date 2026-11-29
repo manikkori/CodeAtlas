@@ -1,7 +1,10 @@
+import { getAuth } from '@clerk/express';
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import {
   analyzeProject,
+  askProject,
   createProject,
   deleteProject,
   getGraph,
@@ -15,6 +18,26 @@ import { MAX_ZIP_BYTES } from '../services/projectFilter.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
+
+const askRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 20,
+  keyGenerator: (req) =>
+    req.authUserId || getAuth(req)?.userId || 'unauthenticated',
+  skip: () =>
+    process.env.NODE_ENV === 'test' && process.env.TEST_ASK_RATE_LIMIT !== '1',
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler(req, res) {
+    res.status(429).json({
+      error: {
+        code: 'ASK_RATE_LIMIT',
+        message:
+          'You have reached the limit of 20 AI questions per hour. Please try again later.',
+      },
+    });
+  },
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -41,5 +64,6 @@ router.get('/:id/tree', asyncHandler(getProjectTree));
 router.get('/:id/file', asyncHandler(getProjectFile));
 router.post('/:id/analyze', asyncHandler(analyzeProject));
 router.get('/:id/graph', asyncHandler(getGraph));
+router.post('/:id/ask', askRateLimiter, asyncHandler(askProject));
 
 export default router;

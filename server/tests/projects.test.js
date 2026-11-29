@@ -14,6 +14,7 @@ const { createApp } = await import('../src/app.js');
 const { Graph } = await import('../src/models/Graph.js');
 const { Project } = await import('../src/models/Project.js');
 const { ProjectFile } = await import('../src/models/ProjectFile.js');
+const { StoryboardCache } = await import('../src/models/StoryboardCache.js');
 
 function makeInMemoryStores() {
   const projects = [];
@@ -160,6 +161,8 @@ function makeInMemoryStores() {
     }
     return { deletedCount: 1 };
   });
+
+  vi.spyOn(StoryboardCache, 'deleteMany').mockResolvedValue({ deletedCount: 0 });
 
   return { projects, files, graphs };
 }
