@@ -8,6 +8,7 @@ import { setAuthTokenGetter } from './lib/api';
 import AppPage from './pages/AppPage';
 import LandingPage from './pages/LandingPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ProjectPage from './pages/ProjectPage';
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
 
@@ -41,6 +42,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <AppPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/app/projects/:id"
+          element={
+            <ProtectedRoute>
+              <ProjectPage />
             </ProtectedRoute>
           }
         />

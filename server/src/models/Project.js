@@ -1,0 +1,54 @@
+import mongoose from 'mongoose';
+
+const projectSchema = new mongoose.Schema(
+  {
+    ownerId: {
+      type: String,
+      required: true,
+      index: true,
+      trim: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 120,
+    },
+    sourceType: {
+      type: String,
+      enum: ['folder', 'zip', 'github'],
+      required: true,
+    },
+    sourceRef: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 500,
+    },
+    status: {
+      type: String,
+      enum: ['queued', 'analyzing', 'ready', 'failed'],
+      default: 'queued',
+    },
+    stats: {
+      fileCount: { type: Number, default: 0 },
+      totalSize: { type: Number, default: 0 },
+      totalLines: { type: Number, default: 0 },
+      skippedCount: { type: Number, default: 0 },
+      languages: { type: Map, of: Number, default: {} },
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+      immutable: true,
+    },
+  },
+  {
+    versionKey: false,
+  }
+);
+
+projectSchema.index({ ownerId: 1, createdAt: -1 });
+
+export const Project =
+  mongoose.models.Project || mongoose.model('Project', projectSchema);

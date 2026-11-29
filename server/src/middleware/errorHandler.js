@@ -1,3 +1,4 @@
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
 
@@ -27,6 +28,23 @@ export function errorHandler(err, req, res, next) {
       error: {
         code: err.code,
         message: err.message,
+      },
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({
+        error: {
+          code: 'ZIP_TOO_LARGE',
+          message: 'ZIP archive exceeds the 30 MB upload limit.',
+        },
+      });
+    }
+    return res.status(400).json({
+      error: {
+        code: 'UPLOAD_ERROR',
+        message: err.message || 'Invalid multipart upload.',
       },
     });
   }

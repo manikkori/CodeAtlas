@@ -8,6 +8,8 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './index.css';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const HAS_VALID_KEY =
+  Boolean(PUBLISHABLE_KEY) && PUBLISHABLE_KEY !== 'pk_test_replace_me';
 
 function MissingConfigScreen() {
   return (
@@ -29,7 +31,7 @@ function MissingConfigScreen() {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      {!PUBLISHABLE_KEY ? (
+      {!HAS_VALID_KEY ? (
         <MissingConfigScreen />
       ) : (
         <ClerkProvider

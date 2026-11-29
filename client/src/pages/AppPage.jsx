@@ -3,32 +3,55 @@ import { useAuth, useUser } from '@clerk/react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  CheckCircle2,
-  FolderGit2,
+  ArrowRight,
+  FileArchive,
+  Folder,
+  FolderPlus,
+  GitBranch,
   Loader2,
+  Plus,
   RefreshCw,
   ShieldCheck,
-  UserCheck,
+  Trash2,
 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import NewProjectModal from '../features/projects/NewProjectModal';
 import { api, extractApiErrorMessage } from '../lib/api';
+import { formatBytes, MAX_PROJECTS_PER_USER } from '../lib/projectFilter';
+
+const SOURCE_META = {
+  folder: { label: 'Folder', icon: Folder },
+  zip: { label: 'ZIP', icon: FileArchive },
+  github: { label: 'GitHub', icon: GitBranch },
+};
 
 /**
- * Protected workspace page verifying authenticated /api/me communication.
+ * Protected workspace dashboard listing the user's ingested projects.
  */
 export default function AppPage() {
   const { isLoaded } = useAuth();
   const { user } = useUser();
+  const navigate = useNavigate();
 
   const [meData, setMeData] = useState(null);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
+  const [actionError, setActionError] = useState('');
 
-  const fetchMe = useCallback(async (signal) => {
+  const loadDashboard = useCallback(async (signal) => {
     setLoading(true);
     setError('');
     try {
-      const response = await api.get('/api/me', { signal });
-      setMeData(response.data ?? null);
+      const [meRes, projectsRes] = await Promise.all([
+        api.get('/api/me', { signal }),
+        api.get('/api/projects', { signal }),
+      ]);
+      setMeData(meRes.data ?? null);
+      setProjects(projectsRes.data?.projects || []);
     } catch (err) {
       if (err?.code === 'ERR_CANCELED') {
         return;
@@ -42,18 +65,37 @@ export default function AppPage() {
   }, []);
 
   useEffect(() => {
-    if (!isLoaded) {
-      return undefined;
-    }
+    if (!isLoaded) return undefined;
 
     const controller = new AbortController();
-    fetchMe(controller.signal);
-
+    loadDashboard(controller.signal);
     return () => controller.abort();
-  }, [isLoaded, fetchMe]);
+  }, [isLoaded, loadDashboard]);
+
+  async function handleDelete(projectId) {
+    setActionError('');
+    setDeletingId(projectId);
+    try {
+      await api.delete(`/api/projects/${projectId}`);
+      setProjects((prev) => prev.filter((p) => p._id !== projectId));
+      setConfirmDeleteId('');
+    } catch (err) {
+      setActionError(extractApiErrorMessage(err));
+    } finally {
+      setDeletingId('');
+    }
+  }
+
+  function handleCreated(project) {
+    setModalOpen(false);
+    setProjects((prev) => [project, ...prev]);
+    navigate(`/app/projects/${project._id}`);
+  }
+
+  const atLimit = projects.length >= MAX_PROJECTS_PER_USER;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -62,120 +104,257 @@ export default function AppPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#7C5CFF]">
-              Protected Workspace
-            </p>
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#22D3EE]" />
+              <span className="font-mono uppercase tracking-wider text-[#7C5CFF]">
+                Workspace
+              </span>
+              {meData?.userId && (
+                <span className="hidden font-mono text-zinc-500 sm:inline">
+                  ({meData.userId})
+                </span>
+              )}
+            </div>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {user?.firstName
-                ? `Welcome, ${user.firstName}`
-                : 'CodeAtlas Workspace'}
+                ? `${user.firstName}'s Projects`
+                : 'Your Projects'}
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() => fetchMe()}
-            disabled={loading}
-            className="glass-panel inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 text-[#22D3EE] ${loading ? 'animate-spin' : ''}`}
-            />
-            Verify API session
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="glass-panel-subtle rounded-xl px-3 py-2 font-mono text-xs text-zinc-300">
+              {projects.length} / {MAX_PROJECTS_PER_USER} projects
+            </span>
+
+            <button
+              type="button"
+              onClick={() => loadDashboard()}
+              disabled={loading}
+              aria-label="Refresh projects"
+              className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-4 w-4 text-[#22D3EE] ${loading ? 'animate-spin' : ''}`}
+              />
+              Refresh
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActionError('');
+                setModalOpen(true);
+              }}
+              disabled={atLimit}
+              title={
+                atLimit
+                  ? `Delete a project first (max ${MAX_PROJECTS_PER_USER})`
+                  : 'Create a new project'
+              }
+              className="inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" />
+              New project
+            </button>
+          </div>
         </div>
 
-        <section className="glass-panel rounded-2xl p-6">
-          <div className="flex items-center gap-3 border-b border-white/8 pb-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-base font-medium text-white">
-                API Authentication Status
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Verified via <code className="font-mono text-zinc-300">GET /api/me</code>{' '}
-                with Clerk Bearer token
-              </p>
-            </div>
+        {atLimit && (
+          <div className="glass-panel-subtle rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs text-amber-200">
+            You have reached the maximum of {MAX_PROJECTS_PER_USER} stored
+            projects. Delete an existing project to import a new one.
           </div>
+        )}
 
-          {loading && (
-            <div className="flex items-center gap-3 py-8 text-sm text-zinc-300">
-              <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
-              <span>Fetching verified user profile from backend...</span>
-            </div>
-          )}
+        {actionError && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <span>{actionError}</span>
+          </div>
+        )}
 
-          {!loading && error && (
-            <div className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-4">
+        {loading && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="glass-panel h-48 animate-pulse rounded-2xl p-5"
+              >
+                <div className="h-5 w-24 rounded bg-white/8" />
+                <div className="mt-4 h-6 w-2/3 rounded bg-white/8" />
+                <div className="mt-3 h-4 w-1/2 rounded bg-white/6" />
+                <div className="mt-10 h-8 w-full rounded bg-white/6" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="glass-panel rounded-2xl border border-red-500/30 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
-                <div className="flex-1">
+                <div>
                   <p className="text-sm font-medium text-red-200">
-                    Failed to reach /api/me
+                    Failed to load projects
                   </p>
                   <p className="mt-1 text-xs text-red-300/90">{error}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => fetchMe()}
-                  className="rounded-lg border border-red-400/30 bg-red-500/20 px-3 py-1.5 text-xs font-medium text-red-100 transition hover:bg-red-500/30"
-                >
-                  Retry
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => loadDashboard()}
+                className="rounded-xl bg-[#7C5CFF] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#6D4AFF]"
+              >
+                Retry
+              </button>
             </div>
-          )}
-
-          {!loading && !error && !meData?.userId && (
-            <div className="mt-5 rounded-xl border border-white/8 bg-white/3 p-6 text-center text-sm text-zinc-400">
-              No user record returned by the server yet. Click &ldquo;Verify API
-              session&rdquo; to retry.
-            </div>
-          )}
-
-          {!loading && !error && meData?.userId && (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="glass-panel-subtle rounded-xl p-4">
-                <div className="flex items-center gap-2 text-xs text-zinc-400">
-                  <UserCheck className="h-4 w-4 text-[#22D3EE]" />
-                  <span>Verified Clerk User ID</span>
-                </div>
-                <p className="mt-2 break-all font-mono text-sm font-medium text-white">
-                  {meData.userId}
-                </p>
-              </div>
-
-              <div className="glass-panel-subtle rounded-xl p-4">
-                <div className="flex items-center gap-2 text-xs text-zinc-400">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  <span>MongoDB User Sync</span>
-                </div>
-                <p className="mt-2 font-mono text-sm text-zinc-200">
-                  {meData.createdAt
-                    ? new Date(meData.createdAt).toLocaleString()
-                    : 'Synced'}
-                </p>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <section className="glass-panel-subtle rounded-2xl p-8 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#7C5CFF]">
-            <FolderGit2 className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-base font-medium text-white">
-            No projects yet
-          </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-400">
-            Foundation auth and API connectivity are active. Project ingestion
-            (folder, ZIP, and public GitHub URL) arrives in Phase 1.
-          </p>
-        </section>
+        )}
+
+        {!loading && !error && projects.length === 0 && (
+          <section className="glass-panel rounded-2xl p-12 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+              <FolderPlus className="h-6 w-6" />
+            </div>
+            <h2 className="mt-4 text-lg font-medium text-white">
+              No projects yet
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-400">
+              Upload a MERN folder, drop a ZIP archive, or import a public
+              GitHub repository to browse files inside CodeAtlas.
+            </p>
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF]"
+            >
+              <Plus className="h-4 w-4" />
+              New project
+            </button>
+          </section>
+        )}
+
+        {!loading && !error && projects.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, index) => {
+              const sourceInfo = SOURCE_META[project.sourceType] || SOURCE_META.zip;
+              const SourceIcon = sourceInfo.icon;
+              const isConfirming = confirmDeleteId === project._id;
+              const isDeleting = deletingId === project._id;
+
+              return (
+                <motion.article
+                  key={project._id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: index * 0.04 }}
+                  className="glass-panel flex flex-col justify-between rounded-2xl p-5 transition hover:border-[#7C5CFF]/40"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-300">
+                        <SourceIcon className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                        {sourceInfo.label}
+                      </span>
+                      <span className="rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#22D3EE]">
+                        {project.status}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-4 truncate text-base font-semibold text-white">
+                      {project.name}
+                    </h2>
+                    <p
+                      title={project.sourceRef}
+                      className="mt-1 truncate font-mono text-xs text-zinc-500"
+                    >
+                      {project.sourceRef || 'Local upload'}
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/6 bg-white/2 p-2.5 text-center">
+                      <div>
+                        <p className="font-mono text-xs font-semibold text-zinc-100">
+                          {project.stats?.fileCount || 0}
+                        </p>
+                        <p className="text-[10px] text-zinc-500">Files</p>
+                      </div>
+                      <div>
+                        <p className="font-mono text-xs font-semibold text-zinc-100">
+                          {project.stats?.totalLines || 0}
+                        </p>
+                        <p className="text-[10px] text-zinc-500">Lines</p>
+                      </div>
+                      <div>
+                        <p className="font-mono text-xs font-semibold text-zinc-100">
+                          {formatBytes(project.stats?.totalSize || 0)}
+                        </p>
+                        <p className="text-[10px] text-zinc-500">Size</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/8 pt-4">
+                    {isConfirming ? (
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="text-xs text-red-300">Delete?</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => setConfirmDeleteId('')}
+                            className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-300 hover:bg-white/5"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => handleDelete(project._id)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-500/80 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-60"
+                          >
+                            {isDeleting && (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            )}
+                            Confirm
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(project._id)}
+                          aria-label={`Delete ${project.name}`}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-red-500/10 hover:text-red-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </button>
+
+                        <Link
+                          to={`/app/projects/${project._id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-medium text-zinc-100 ring-1 ring-[#7C5CFF]/40 transition hover:bg-[#7C5CFF] hover:text-white"
+                        >
+                          Open files
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
       </motion.div>
+
+      <NewProjectModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={handleCreated}
+      />
     </main>
   );
 }

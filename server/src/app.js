@@ -6,6 +6,7 @@ import { clerkMiddleware } from '@clerk/express';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import healthRoutes from './routes/healthRoutes.js';
 import meRoutes from './routes/meRoutes.js';
+import projectRoutes from './routes/projectRoutes.js';
 import { AppError } from './utils/AppError.js';
 import { normalizeOrigin, parseAllowedOrigins } from './utils/env.js';
 
@@ -81,6 +82,7 @@ export function createApp({
   }
 
   app.use('/api/me', meRoutes);
+  app.use('/api/projects', projectRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
