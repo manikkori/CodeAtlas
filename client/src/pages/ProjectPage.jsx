@@ -16,13 +16,13 @@ import {
   Loader2,
   MessageSquareText,
   Network,
-  PanelLeftClose,
-  PanelLeftOpen,
   Radar,
   Route,
   Share2,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import ExplorerWorkspaceShell from '../components/ExplorerWorkspaceShell';
+import { useToast } from '../components/ToastProvider';
 import ArchitectureView from '../features/architecture/ArchitectureView';
 import AskView from '../features/ask/AskView';
 import ExportModal from '../features/export/ExportModal';
@@ -37,21 +37,35 @@ import ShareModal from '../features/share/ShareModal';
 import GuidedTourModal from '../features/tour/GuidedTourModal';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
-import { useToast } from '../components/ToastProvider';
 import { api, extractApiErrorMessage } from '../lib/api';
 import { formatBytes } from '../lib/projectFilter';
 
-const VIEW_TABS = [
-  { id: 'overview', label: 'Overview', icon: LayoutGrid, active: true },
-  { id: 'architecture', label: 'Architecture', icon: Network, active: true },
-  { id: 'flows', label: 'Flows', icon: GitMerge, active: true },
-  { id: 'ask', label: 'Ask AI', icon: MessageSquareText, active: true },
-  { id: 'interview', label: 'Interview', icon: GraduationCap, active: true },
-  { id: 'blast', label: 'Blast radius', icon: Radar, active: true },
-  { id: 'data-model', label: 'Data model', icon: Database, active: true },
-  { id: 'api-map', label: 'API map', icon: Route, active: true },
-  { id: 'health', label: 'Health', icon: Activity, active: true },
-  { id: 'files', label: 'Files', icon: Code2, active: true },
+const WORKSPACE_GROUPS = [
+  {
+    title: 'Explore',
+    items: [
+      { id: 'overview', label: 'Overview', hint: 'Stats & flows', icon: LayoutGrid },
+      { id: 'architecture', label: 'Architecture', hint: 'Lane map', icon: Network },
+      { id: 'flows', label: 'Flows', hint: 'Animated traces', icon: GitMerge },
+    ],
+  },
+  {
+    title: 'AI & Prep',
+    items: [
+      { id: 'ask', label: 'Ask AI', hint: 'Q&A storyboards', icon: MessageSquareText },
+      { id: 'interview', label: 'Interview', hint: '10 Q&As + pitch', icon: GraduationCap },
+    ],
+  },
+  {
+    title: 'Diagnostics',
+    items: [
+      { id: 'blast', label: 'Blast radius', hint: 'Impact trace', icon: Radar },
+      { id: 'data-model', label: 'Data model', hint: 'Schema ER', icon: Database },
+      { id: 'api-map', label: 'API map', hint: 'Auth & routes', icon: Route },
+      { id: 'health', label: 'Health', hint: 'Cycles & LOC', icon: Activity },
+      { id: 'files', label: 'Files', hint: 'Source viewer', icon: Code2 },
+    ],
+  },
 ];
 
 const SOURCE_ICON_MAP = {
@@ -364,118 +378,69 @@ export default function ProjectPage() {
   const SourceIcon = SOURCE_ICON_MAP[project.sourceType] || Folder;
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col bg-[#090A0F]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 bg-[#0E1017]/90 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
+    <>
+      <ExplorerWorkspaceShell
+        title={project.name}
+        subtitle={`${project.stats?.fileCount || 0} files · ${project.stats?.totalLines || 0} lines · ${formatBytes(
+          project.stats?.totalSize || 0
+        )}`}
+        titleBadge={
+          <span className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#7EE6F8]/12 text-[#7EE6F8] sm:inline-flex">
+            <SourceIcon className="h-3.5 w-3.5" />
+          </span>
+        }
+        leftAction={
           <Link
             to="/app"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Projects
+            <span className="hidden sm:inline">Projects</span>
           </Link>
-
-          {activeTab === 'files' && (
+        }
+        groups={WORKSPACE_GROUPS}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        headerActions={
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label={sidebarOpen ? 'Collapse file tree' : 'Expand file tree'}
-              className="rounded-lg border border-white/10 bg-white/4 p-1.5 text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:text-white"
+              onClick={() => handleOpenTour(false)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7EE6F8] px-2.5 py-1.5 text-xs font-semibold text-[#111322] shadow-sm transition hover:bg-[#5FD9EE]"
             >
-              {sidebarOpen ? (
-                <PanelLeftClose className="h-4 w-4" />
-              ) : (
-                <PanelLeftOpen className="h-4 w-4" />
-              )}
+              <Compass className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Guided tour</span>
+              <span className="sm:hidden">Tour</span>
             </button>
-          )}
 
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#7C5CFF]">
-              <SourceIcon className="h-4 w-4" />
-            </span>
-            <h1 className="truncate text-sm font-semibold text-white">
-              {project.name}
-            </h1>
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              aria-label="Share project"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                project.isPublic
+                  ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20'
+                  : 'border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:text-white'
+              }`}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {project.isPublic ? 'Shared' : 'Share'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExportModalOpen(true)}
+              aria-label="Export project diagrams or documentation"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
+            >
+              <Download className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
           </div>
-
-          <div
-            role="tablist"
-            aria-label="Project view switcher"
-            className="ml-1 flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/3 p-0.5"
-          >
-            {VIEW_TABS.map((tab) => {
-              const TabIcon = tab.icon;
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                    selected
-                      ? 'bg-[#7C5CFF] text-white shadow-sm'
-                      : tab.active
-                        ? 'text-zinc-300 hover:bg-white/5 hover:text-white'
-                        : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'
-                  }`}
-                >
-                  <TabIcon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
-                  {!tab.active && (
-                    <span className="rounded bg-white/8 px-1 py-0.2 text-[9px] font-normal text-zinc-400">
-                      soon
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="hidden items-center gap-2.5 font-mono text-xs text-zinc-400 xl:flex">
-            <span>{project.stats?.fileCount || 0} files</span>
-            <span className="text-zinc-600">|</span>
-            <span>{project.stats?.totalLines || 0} lines</span>
-            <span className="text-zinc-600">|</span>
-            <span>{formatBytes(project.stats?.totalSize || 0)}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleOpenTour(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-2.5 py-1.5 text-xs font-medium text-white shadow-sm shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF]"
-          >
-            <Compass className="h-3.5 w-3.5" />
-            Guided tour
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShareModalOpen(true)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-              project.isPublic
-                ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20'
-                : 'border-white/10 bg-white/4 text-zinc-200 hover:border-white/25 hover:text-white'
-            }`}
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            {project.isPublic ? 'Shared' : 'Share'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setExportModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#22D3EE]/50 hover:text-white"
-          >
-            <Download className="h-3.5 w-3.5 text-[#22D3EE]" />
-            Export
-          </button>
-        </div>
-      </div>
+        }
+      >
 
       {activeTab === 'overview' && (
         <OverviewTab
@@ -597,9 +562,25 @@ export default function ProjectPage() {
       )}
 
       {activeTab === 'files' && (
-        <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+          <div className="flex items-center justify-between border-b border-white/8 bg-[#121526] px-3 py-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-200"
+            >
+              <Folder className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              {sidebarOpen ? 'Hide file tree' : 'Browse files'}
+            </button>
+            {activePath && (
+              <span className="truncate pl-2 font-mono text-[11px] text-zinc-400">
+                {activePath}
+              </span>
+            )}
+          </div>
+
           {sidebarOpen && (
-            <aside className="w-72 shrink-0 border-r border-white/8 bg-[#0C0E14]">
+            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/8 bg-[#101322] md:max-h-none md:w-68 md:border-r md:border-b-0">
               <FileTree
                 key={id}
                 tree={treeData.tree}
@@ -610,7 +591,7 @@ export default function ProjectPage() {
             </aside>
           )}
 
-          <section className="min-w-0 flex-1">
+          <section className="min-h-0 min-w-0 flex-1">
             <CodeViewer
               openTabs={openTabs}
               activePath={activePath}
@@ -624,6 +605,7 @@ export default function ProjectPage() {
           </section>
         </div>
       )}
+      </ExplorerWorkspaceShell>
 
       <GuidedTourModal
         isOpen={tourOpen}
@@ -657,6 +639,6 @@ export default function ProjectPage() {
         activeTab={activeTab}
         onSwitchToArchitecture={() => setActiveTab('architecture')}
       />
-    </div>
+    </>
   );
 }

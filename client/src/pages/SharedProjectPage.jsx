@@ -12,13 +12,12 @@ import {
   Loader2,
   Lock,
   Network,
-  PanelLeftClose,
-  PanelLeftOpen,
   Play,
   Radar,
   Route,
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import ExplorerWorkspaceShell from '../components/ExplorerWorkspaceShell';
 import ArchitectureView from '../features/architecture/ArchitectureView';
 import FlowsView from '../features/flows/FlowsView';
 import FlowPlayer from '../features/flows/FlowPlayer';
@@ -32,17 +31,6 @@ import GuidedTourModal from '../features/tour/GuidedTourModal';
 import CodeViewer from '../features/viewer/CodeViewer';
 import FileTree from '../features/viewer/FileTree';
 import { api, extractApiErrorMessage } from '../lib/api';
-
-const BASE_TABS = [
-  { id: 'overview', label: 'Overview', icon: LayoutGrid },
-  { id: 'architecture', label: 'Architecture', icon: Network },
-  { id: 'flows', label: 'Flows', icon: GitMerge },
-  { id: 'storyboards', label: 'Storyboards', icon: BookOpen },
-  { id: 'blast', label: 'Blast radius', icon: Radar },
-  { id: 'data-model', label: 'Data model', icon: Database },
-  { id: 'api-map', label: 'API map', icon: Route },
-  { id: 'health', label: 'Health', icon: Activity },
-];
 
 const VALID_SHARED_TABS = new Set([
   'overview',
@@ -166,10 +154,37 @@ export default function SharedProjectPage() {
     });
   }
 
-  const tabs = useMemo(() => {
-    if (!showCode) return BASE_TABS;
-    return [...BASE_TABS, { id: 'files', label: 'Files', icon: Code2 }];
-  }, [showCode]);
+  const workspaceGroups = useMemo(
+    () => [
+      {
+        title: 'Explore',
+        items: [
+          { id: 'overview', label: 'Overview', hint: 'Stats & flows', icon: LayoutGrid },
+          { id: 'architecture', label: 'Architecture', hint: 'Lane map', icon: Network },
+          { id: 'flows', label: 'Flows', hint: 'Animated traces', icon: GitMerge },
+        ],
+      },
+      {
+        title: 'Walkthroughs',
+        items: [
+          { id: 'storyboards', label: 'Storyboards', hint: 'Saved tours & Q&As', icon: BookOpen },
+        ],
+      },
+      {
+        title: 'Diagnostics',
+        items: [
+          { id: 'blast', label: 'Blast radius', hint: 'Impact trace', icon: Radar },
+          { id: 'data-model', label: 'Data model', hint: 'Schema ER', icon: Database },
+          { id: 'api-map', label: 'API map', hint: 'Auth & routes', icon: Route },
+          { id: 'health', label: 'Health', hint: 'Cycles & LOC', icon: Activity },
+          ...(showCode
+            ? [{ id: 'files', label: 'Files', hint: 'Source viewer', icon: Code2 }]
+            : []),
+        ],
+      },
+    ],
+    [showCode]
+  );
 
   const storyboardCatalog = useMemo(() => {
     const items = [];
@@ -257,85 +272,48 @@ export default function SharedProjectPage() {
   const { project, graph, tour, files = [], tree = [] } = sharePayload;
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col bg-[#090A0F]">
-      {/* Header & Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 bg-[#0E1017]/90 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
-          {showCode && activeTab === 'files' && (
-            <button
-              type="button"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label={sidebarOpen ? 'Collapse file tree' : 'Expand file tree'}
-              className="rounded-lg border border-white/10 bg-white/4 p-1.5 text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:text-white"
-            >
-              {sidebarOpen ? (
-                <PanelLeftClose className="h-4 w-4" />
-              ) : (
-                <PanelLeftOpen className="h-4 w-4" />
-              )}
-            </button>
-          )}
-
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#7C5CFF]">
-              <Compass className="h-4 w-4" />
-            </span>
-            <h1 className="truncate text-sm font-semibold text-white">
-              {project.name}
-            </h1>
+    <>
+      <ExplorerWorkspaceShell
+        title={project.name}
+        titleBadge={
+          <div className="flex items-center gap-1.5">
             <span className="hidden rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline">
               Shared Read-Only
             </span>
             {!showCode && (
-              <span className="hidden items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-400 md:inline-flex">
+              <span className="hidden items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300 md:inline-flex">
                 <Lock className="h-2.5 w-2.5" />
                 Code hidden
               </span>
             )}
           </div>
-
-          <div
-            role="tablist"
-            aria-label="Shared project view switcher"
-            className="ml-1 flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/3 p-0.5"
+        }
+        leftAction={
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
           >
-            {tabs.map((tab) => {
-              const TabIcon = tab.icon;
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                    selected
-                      ? 'bg-[#7C5CFF] text-white shadow-sm'
-                      : 'text-zinc-300 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  <TabIcon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {tour && (
+            <Compass className="h-3.5 w-3.5 text-[#7EE6F8]" />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+        }
+        groups={workspaceGroups}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        headerActions={
+          tour ? (
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white shadow-sm shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7EE6F8] px-3 py-1.5 text-xs font-semibold text-[#111322] shadow-sm transition hover:bg-[#5FD9EE]"
             >
               <Play className="h-3.5 w-3.5" />
-              Play Guided Tour
+              <span className="hidden sm:inline">Play Guided Tour</span>
+              <span className="sm:hidden">Tour</span>
             </button>
-          )}
-        </div>
-      </div>
+          ) : null
+        }
+      >
 
       {activeTab === 'overview' && (
         <OverviewTab
@@ -503,9 +481,25 @@ export default function SharedProjectPage() {
       )}
 
       {showCode && activeTab === 'files' && (
-        <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+          <div className="flex items-center justify-between border-b border-white/8 bg-[#121526] px-3 py-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-200"
+            >
+              <Code2 className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              {sidebarOpen ? 'Hide file tree' : 'Browse files'}
+            </button>
+            {activePath && (
+              <span className="truncate pl-2 font-mono text-[11px] text-zinc-400">
+                {activePath}
+              </span>
+            )}
+          </div>
+
           {sidebarOpen && (
-            <aside className="w-72 shrink-0 border-r border-white/8 bg-[#0C0E14]">
+            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/8 bg-[#101322] md:max-h-none md:w-68 md:border-r md:border-b-0">
               <FileTree
                 key={`share-tree-${shareId}`}
                 tree={tree}
@@ -515,7 +509,7 @@ export default function SharedProjectPage() {
               />
             </aside>
           )}
-          <section className="min-w-0 flex-1">
+          <section className="min-h-0 min-w-0 flex-1">
             <CodeViewer
               openTabs={openTabs}
               activePath={activePath}
@@ -529,6 +523,7 @@ export default function SharedProjectPage() {
           </section>
         </div>
       )}
+      </ExplorerWorkspaceShell>
 
       <GuidedTourModal
         isOpen={tourOpen}
@@ -543,6 +538,6 @@ export default function SharedProjectPage() {
         onLoadFile={loadSharedFile}
         onOpenInFiles={showCode ? handleOpenFileInCode : undefined}
       />
-    </div>
+    </>
   );
 }
