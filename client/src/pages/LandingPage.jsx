@@ -4,23 +4,26 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
   Compass,
   Database,
-  FileCode2,
+  FileArchive,
+  Folder,
   GitBranch,
   GitMerge,
   GraduationCap,
   Layers,
   Network,
-  Pause,
-  Play,
   Radar,
   Route,
   Server,
-  Share2,
   Terminal,
 } from 'lucide-react';
 import { Link } from 'react-router';
+import DotPatternArt from '../components/DotPatternArt';
+import DotWaveCanvas from '../components/DotWaveCanvas';
+import LiveTraceVisualizer from '../components/LiveTraceVisualizer';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const DEMO_FLOW_STEPS = [
@@ -60,7 +63,7 @@ const DEMO_FLOW_STEPS = [
   {
     id: 'route',
     label: '/api/auth/login',
-    kind: 'Express Route',
+    kind: 'Route',
     tone: 'request',
     icon: Route,
     file: 'server/src/routes/authRoutes.js',
@@ -110,12 +113,12 @@ const DEMO_FLOW_STEPS = [
   {
     id: 'collection',
     label: 'users (200 OK)',
-    kind: 'Collection',
+    kind: 'Response',
     tone: 'response',
     icon: Database,
     file: 'server/src/controllers/authController.js',
     lineRange: 'L16-L19',
-    narration: 'Response flows back through Express to LoginForm with the authenticated user and token.',
+    narration: 'Response flows back through Express to LoginPage with the authenticated session payload.',
     code: [
       '16  return res.json({',
       '17    token: signToken(user._id),',
@@ -125,95 +128,111 @@ const DEMO_FLOW_STEPS = [
   },
 ];
 
-const FEATURES = [
+const FEATURE_CARDS = [
   {
-    title: 'Architecture Lanes',
+    num: '001',
+    title: 'Architecture Lane Map',
     description:
-      'Auto-organized React Flow lanes from UI pages and API calls down through Express routes, middleware, controllers, and Mongoose models.',
-    icon: Network,
+      'Auto-arranged React Flow lanes from UI pages and API calls down to Express routes, controllers, and Mongoose collections.',
+    art: 'orbital',
     to: '/s/sample-mern-demo?tab=architecture',
-    featured: false,
+    icon: Network,
   },
   {
+    num: '002',
     title: 'Animated Flow Player',
     description:
-      'Trace deterministic request and response packets step by step with synchronized Monaco line highlights.',
-    icon: GitMerge,
+      'Watch request and response packets travel node-to-node while Monaco highlights the exact active source lines.',
+    art: 'grid',
     to: '/s/sample-mern-demo?tab=flows',
-    featured: false,
+    icon: GitMerge,
   },
   {
+    num: '003',
     title: 'AI Q&A & Guided Tour',
     description:
-      'Ask how any feature works or play a 6-8 step project trailer backed by strict graph and line-number verification.',
-    icon: Compass,
+      'Ask how features work or play a grounded 6-8 step project trailer backed by strict graph and line verification.',
+    art: 'spiral',
     to: '/s/sample-mern-demo?tour=1',
-    featured: true,
+    icon: Compass,
   },
   {
-    title: 'Blast Radius, ER, API & Health',
+    num: '004',
+    title: 'Blast Radius & Health',
     description:
-      'Inspect reverse-dependency impact, schema relations, unprotected mutation routes, circular imports, and complexity metrics.',
-    icon: Radar,
+      'Trace upstream impact when modifying a model or file, spot circular imports, unused files, and complexity hotspots.',
+    art: 'layers',
     to: '/s/sample-mern-demo?tab=blast',
-    featured: false,
+    icon: Radar,
   },
   {
-    title: 'Interview Prep & 60s Pitch',
+    num: '005',
+    title: 'Data Model & API Map',
     description:
-      'Practice 10 code-grounded technical questions with answer hints, difficulty filters, and a one-click jump to code.',
-    icon: GraduationCap,
-    to: '/s/sample-mern-demo?tab=overview',
-    featured: false,
+      'Inspect Mongoose schema relations as interactive ER tables alongside endpoint middleware security audits.',
+    art: 'orbital',
+    to: '/s/sample-mern-demo?tab=data-model',
+    icon: Database,
   },
   {
-    title: 'Share, Embed & Export',
+    num: '006',
+    title: 'Interview Prep & Export',
     description:
-      'Toggle private/public share links with optional code hiding, embed iframes safely, or export PNG, SVG, and ARCHITECTURE.md.',
-    icon: Share2,
+      'Generate 10 code-grounded questions + a 60s pitch, share read-only links or embeds, and export PNG/SVG or ARCHITECTURE.md.',
+    art: 'grid',
     to: '/s/sample-mern-demo?tab=storyboards',
-    featured: false,
+    icon: GraduationCap,
   },
 ];
 
-function PearlTorus({ className = '' }) {
+function SilkWaveArtwork() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 120" className={className} fill="none">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 560 320"
+      className="h-full w-full object-cover opacity-90"
+      fill="none"
+    >
       <defs>
-        <radialGradient id="pearlTorusGrad" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="55%" stopColor="#D7DFEB" />
-          <stop offset="100%" stopColor="#7C889E" />
-        </radialGradient>
+        <linearGradient id="silkBeamA" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#13171A" stopOpacity="0" />
+          <stop offset="50%" stopColor="#8CC7D4" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#E6F4F7" stopOpacity="0.8" />
+        </linearGradient>
+        <linearGradient id="silkBeamB" x1="20%" y1="0%" x2="90%" y2="100%">
+          <stop offset="0%" stopColor="#5DA7B6" stopOpacity="0.1" />
+          <stop offset="55%" stopColor="#94A3B8" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#101213" stopOpacity="0" />
+        </linearGradient>
       </defs>
       <path
-        d="M60 18C34 18 14 35.5 14 58C14 80.5 34 98 60 98C86 98 106 80.5 106 58C106 35.5 86 18 60 18ZM60 40C72.5 40 82 47.5 82 58C82 68.5 72.5 76 60 76C47.5 76 38 68.5 38 58C38 47.5 47.5 40 60 40Z"
-        fill="url(#pearlTorusGrad)"
+        d="M-30 280C120 190 210 60 380 40C480 28 540 80 590 20"
+        stroke="url(#silkBeamA)"
+        strokeWidth="44"
+        strokeLinecap="round"
+      />
+      <path
+        d="M20 330C170 210 250 130 430 100C520 85 570 120 600 95"
+        stroke="url(#silkBeamB)"
+        strokeWidth="28"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-10 210C140 160 270 190 420 95C500 45 550 55 585 35"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="1.5"
       />
     </svg>
   );
 }
 
-function PearlDot({ className = '' }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 40 40" className={className} fill="none">
-      <defs>
-        <radialGradient id="pearlDotGrad" cx="32%" cy="28%" r="70%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="60%" stopColor="#D5DEE9" />
-          <stop offset="100%" stopColor="#7E8A9F" />
-        </radialGradient>
-      </defs>
-      <circle cx="20" cy="20" r="16" fill="url(#pearlDotGrad)" />
-    </svg>
-  );
-}
-
 /**
- * Focused CodeAtlas Landing Page styled in the WaveNet ink-navy + ice-cyan editorial aesthetic.
+ * Landing page modeled after the crisp QDT split hero, dark dot-matrix showcase carousel,
+ * interactive live request/response trace section, and minimalist dark footer.
  */
 export default function LandingPage() {
   const reducedMotion = useReducedMotion();
+  const [featurePage, setFeaturePage] = useState(0); // 0 -> 001..003, 1 -> 004..006
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
 
@@ -221,12 +240,12 @@ export default function LandingPage() {
     if (!playing || reducedMotion) return undefined;
     const timer = setInterval(() => {
       setStepIdx((prev) => (prev + 1) % DEMO_FLOW_STEPS.length);
-    }, 1850);
+    }, 1750);
     return () => clearInterval(timer);
   }, [playing, reducedMotion]);
 
-  const activeStep = DEMO_FLOW_STEPS[stepIdx];
-  const isResponse = activeStep.tone === 'response';
+  const visibleFeatures =
+    featurePage === 0 ? FEATURE_CARDS.slice(0, 3) : FEATURE_CARDS.slice(3, 6);
 
   const handlePrevDemo = () => {
     setPlaying(false);
@@ -238,350 +257,533 @@ export default function LandingPage() {
     setStepIdx((prev) => (prev + 1) % DEMO_FLOW_STEPS.length);
   };
 
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }
+
   return (
-    <main className="overflow-hidden bg-[#111322] text-zinc-100">
-      {/* HERO SECTION (Topographic Contour Navy + Reference Display Typography) */}
-      <section className="topo-contour-bg relative border-b border-white/8 px-4 pt-14 pb-16 sm:px-6 lg:pt-20 lg:pb-24">
-        <PearlTorus className="pointer-events-none absolute top-8 left-4 hidden h-14 w-14 opacity-85 drop-shadow-xl sm:block lg:top-12 lg:left-14" />
-        <PearlDot className="pointer-events-none absolute top-8 right-6 h-5 w-5 opacity-80 sm:right-16 sm:h-6 sm:w-6" />
+    <main className="bg-white text-[#111315]">
+      {/* =====================================================================
+          SECTION 1: SPLIT QDT HERO (Animated Dot-Wave Dark Top + Clean White Bottom)
+          ===================================================================== */}
+      <section aria-label="Introduction">
+        {/* Top Animated Dot-Wave Canvas */}
+        <div className="relative h-[260px] w-full overflow-hidden bg-[#0D1113] sm:h-[330px] lg:h-[370px]">
+          <DotWaveCanvas className="absolute inset-0" />
 
-        <div className="mx-auto max-w-5xl">
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
-          >
-            <div>
-              <h1 className="font-display text-4xl font-bold tracking-tight text-white uppercase sm:text-6xl lg:text-[4.25rem] lg:leading-[1.04]">
-                YOUR{' '}
-                <span
-                  aria-label="O"
-                  className="mx-0.5 inline-block h-[0.64em] w-[1.35em] -translate-y-[0.06em] rounded-full border-[3.5px] border-white align-middle sm:border-[5px]"
-                />
-                NE
-                <span className="mt-1 block">
-                  <span className="font-light italic text-zinc-200">CODE </span>
-                  <span className="text-[#7EE6F8]">ATLAS</span>
-                </span>
-              </h1>
-
-              <p className="mt-5 max-w-xl border-l-2 border-[#7EE6F8]/60 pl-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                Upload a folder, ZIP archive, or GitHub URL and trace every request and response across React pages, Express routes, controllers, and MongoDB schemas with synchronized code walkthroughs.
-              </p>
+          <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-4 py-6 sm:px-6 sm:py-8">
+            {/* Subtle top breadcrumb line matching QDT top left */}
+            <div className="flex items-center justify-between text-[11px] font-medium text-zinc-300/90">
+              <span className="font-mono tracking-wide">/ Static Analysis Engine</span>
+              <span className="hidden font-mono text-zinc-300/80 sm:inline">
+                AST · Express · React · Mongoose
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 lg:shrink-0 lg:pb-1">
+            {/* Bottom overlay caption + white icon chips */}
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <p className="max-w-sm text-xl leading-snug font-normal tracking-tight text-white sm:text-3xl">
+                Interactive clarity for dynamic codebases.
+              </p>
+
+              <div className="pointer-events-auto flex flex-col items-start gap-2 sm:items-end">
+                <span className="text-[11px] font-medium text-zinc-300">
+                  Import Any Source
+                </span>
+                <div className="flex items-center gap-2">
+                  {[
+                    { icon: Folder, label: 'Folder' },
+                    { icon: FileArchive, label: 'ZIP' },
+                    { icon: GitBranch, label: 'GitHub' },
+                  ].map((src) => {
+                    const SrcIcon = src.icon;
+                    return (
+                      <Link
+                        key={src.label}
+                        to="/app"
+                        title={`Import via ${src.label}`}
+                        aria-label={`Import via ${src.label}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-[#111315] shadow-sm transition hover:bg-[#67E8F9]"
+                      >
+                        <SrcIcon className="h-4 w-4" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Clean White Architectural Split Headline Strip */}
+        <div className="border-b border-zinc-200 bg-white px-4 py-10 sm:px-6 sm:py-14">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="max-w-3xl"
+            >
+              <p className="text-xs font-medium text-zinc-500">
+                Inspect · Trace · Understand
+              </p>
+              <h1 className="font-display mt-2 text-3xl font-normal tracking-tight text-[#111315] sm:text-5xl lg:leading-[1.1]">
+                CodeAtlas: Interactive Architecture Maps &amp; Flow Walkthroughs.
+              </h1>
+              <p className="mt-4 text-sm text-zinc-600 sm:text-base">
+                Static AST analysis built for developers who want to understand real full-stack repositories in minutes.
+              </p>
+            </motion.div>
+
+            <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
               <Link
                 to="/s/sample-mern-demo"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#7EE6F8] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#111322] uppercase shadow-lg shadow-[#7EE6F8]/20 transition hover:bg-[#5FD9EE]"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-[#111315] px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#23272B]"
               >
-                <Play className="h-3.5 w-3.5" />
-                Try live demo
+                <span>Try Live Demo</span>
+                <ArrowRight className="h-4 w-4 text-[#67E8F9]" />
               </Link>
 
               <Show when="signed-out">
                 <Link
                   to="/sign-up"
-                  className="wave-hairline-btn inline-flex items-center gap-3 rounded-lg px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium text-[#111315] transition hover:border-[#111315]"
                 >
-                  <span>Get started</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#7EE6F8]" />
+                  <span>Get Started</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Show>
 
               <Show when="signed-in">
                 <Link
                   to="/app"
-                  className="wave-hairline-btn inline-flex items-center gap-3 rounded-lg px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium text-[#111315] transition hover:border-[#111315]"
                 >
-                  <span>Open workspace</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#7EE6F8]" />
+                  <span>Open Workspace</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Show>
             </div>
-          </motion.div>
-
-          {/* HARDCODED ANIMATED LOGIN-FLOW DEMO */}
-          <motion.section
-            id="demo-flow"
-            aria-label="Animated login flow preview"
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.08 }}
-            className="glass-panel mt-12 rounded-2xl p-5 sm:p-7"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200 uppercase">
-                  Live Trace: POST /api/auth/login
-                </span>
-                <span
-                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                    isResponse
-                      ? 'border-[#7EE6F8]/40 bg-[#7EE6F8]/14 text-[#7EE6F8]'
-                      : 'border-[#7C5CFF]/45 bg-[#7C5CFF]/18 text-[#C4B5FD]'
-                  }`}
-                >
-                  {activeStep.tone}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="hidden items-center gap-3 text-xs sm:flex">
-                  <span className="inline-flex items-center gap-1.5 text-zinc-300">
-                    <span className="h-2 w-2 rounded-full bg-[#7C5CFF]" />
-                    Request
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-zinc-300">
-                    <span className="h-2 w-2 rounded-full bg-[#7EE6F8]" />
-                    Response
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePrevDemo}
-                  aria-label="Previous step"
-                  className="rounded-lg border border-white/12 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:border-[#7EE6F8]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlaying((p) => !p)}
-                  aria-label={playing ? 'Pause flow demo' : 'Play flow demo'}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#7EE6F8]"
-                >
-                  {playing ? (
-                    <>
-                      <Pause className="h-3.5 w-3.5 text-[#7EE6F8]" />
-                      Pause
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3.5 w-3.5 text-[#7EE6F8]" />
-                      Play
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextDemo}
-                  aria-label="Next step"
-                  className="rounded-lg border border-white/12 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:border-[#7EE6F8]"
-                >
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* 6 interactive pipeline nodes */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-              {DEMO_FLOW_STEPS.map((step, idx) => {
-                const Icon = step.icon;
-                const active = idx === stepIdx;
-                const resp = step.tone === 'response';
-
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => {
-                      setPlaying(false);
-                      setStepIdx(idx);
-                    }}
-                    aria-current={active ? 'step' : undefined}
-                    className={`relative flex flex-col items-start rounded-xl border px-3 py-3 text-left transition ${
-                      active
-                        ? resp
-                          ? 'border-[#7EE6F8] bg-[#7EE6F8]/14 shadow-lg shadow-[#7EE6F8]/15'
-                          : 'border-[#7C5CFF] bg-[#7C5CFF]/18 shadow-lg shadow-[#7C5CFF]/20'
-                        : 'border-white/10 bg-white/[0.025] hover:border-white/25'
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between">
-                      <Icon
-                        className={`h-4 w-4 ${
-                          resp ? 'text-[#7EE6F8]' : 'text-[#A78BFA]'
-                        }`}
-                      />
-                      <span className="font-mono text-[10px] text-zinc-400">
-                        0{idx + 1}
-                      </span>
-                    </div>
-                    <span className="mt-2 font-mono text-[10px] uppercase text-zinc-400">
-                      {step.kind}
-                    </span>
-                    <span className="mt-0.5 w-full truncate text-xs font-semibold text-white">
-                      {step.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Synchronized Narration + Code Preview */}
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#0D0F1C]/90 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-[#7EE6F8]">
-                    Step {stepIdx + 1} / {DEMO_FLOW_STEPS.length}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-300">
-                    <FileCode2 className="h-3.5 w-3.5 text-[#7EE6F8]" />
-                    {activeStep.file}:{activeStep.lineRange}
-                  </span>
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-zinc-200">
-                  {activeStep.narration}
-                </p>
-              </div>
-
-              <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0D0F1C] p-3.5 font-mono text-xs leading-relaxed">
-                {activeStep.code.map((line, lineIdx) => (
-                  <div
-                    key={`${activeStep.id}-line-${lineIdx}`}
-                    className={`rounded px-2 py-0.5 ${
-                      lineIdx === 1 || lineIdx === 2
-                        ? isResponse
-                          ? 'border-l-2 border-[#7EE6F8] bg-[#7EE6F8]/12 text-white'
-                          : 'border-l-2 border-[#7C5CFF] bg-[#7C5CFF]/14 text-white'
-                        : 'text-zinc-400'
-                    }`}
-                  >
-                    {line}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.section>
+          </div>
         </div>
       </section>
 
-      {/* FEATURES SECTION (WaveNet Bento Cards matching clean original 6 CodeAtlas features) */}
+      {/* =====================================================================
+          SECTION 2: ESSENTIAL CODEATLAS CAPABILITIES (Dark Matte Carousel 001–006)
+          ===================================================================== */}
       <section
         id="features"
         aria-labelledby="features-heading"
-        className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:py-20"
+        className="bg-[#101213] px-4 py-16 text-white sm:px-6 lg:py-24"
       >
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+        <div className="mx-auto max-w-6xl">
+          <div className="text-center">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1 text-xs font-medium text-zinc-300">
+              Core Capabilities
+            </span>
             <h2
               id="features-heading"
-              className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+              className="font-display mx-auto mt-4 max-w-2xl text-3xl font-normal tracking-tight text-white sm:text-5xl"
             >
-              Everything built for reading{' '}
-              <span className="font-light italic text-[#7EE6F8]">real</span> codebases
+              Explore Our Static Analysis &amp; Architecture Views
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-zinc-300">
-              Static AST parsing stays 100% deterministic and offline-safe; Groq AI layers on grounded walkthroughs, tours, and interview practice.
-            </p>
           </div>
 
-          <Link
-            to="/s/sample-mern-demo"
-            className="wave-hairline-btn inline-flex shrink-0 items-center gap-3 self-start rounded-md px-4 py-2 text-[11px] font-medium tracking-[0.12em] text-white uppercase sm:self-auto"
-          >
-            <span>Open Demo</span>
-            <ArrowRight className="h-3.5 w-3.5 text-[#7EE6F8]" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feat, idx) => {
-            const Icon = feat.icon;
-            if (feat.featured) {
+          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {visibleFeatures.map((feat, idx) => {
+              const Icon = feat.icon;
               return (
-                <motion.div
-                  key={feat.title}
-                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.2, delay: Math.min(idx * 0.04, 0.2) }}
+                <motion.article
+                  key={feat.num}
+                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: idx * 0.05 }}
+                  className="qdt-dark-card group flex flex-col justify-between overflow-hidden rounded-xl p-6 transition hover:border-white/25"
                 >
-                  <Link
-                    to={feat.to}
-                    className="cyan-glow-card group flex h-full flex-col justify-between rounded-xl p-6 text-[#111322] transition hover:-translate-y-0.5"
-                  >
-                    <div className="flex items-start justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#111322]/20 bg-[#111322]/10 text-[#111322]">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-[#111322] shadow-sm transition-transform group-hover:translate-x-0.5">
-                        <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                    <div className="mt-6">
-                      <h3 className="font-display text-base font-semibold text-[#111322]">
-                        {feat.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed font-medium text-[#111322]/80">
-                        {feat.description}
-                      </p>
-                    </div>
-                  </Link>
-                </motion.div>
-              );
-            }
-
-            return (
-              <motion.div
-                key={feat.title}
-                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.2, delay: Math.min(idx * 0.04, 0.2) }}
-              >
-                <Link
-                  to={feat.to}
-                  className="glass-panel group flex h-full flex-col justify-between rounded-xl p-6 transition hover:border-[#7EE6F8]/50"
-                >
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-zinc-200 transition group-hover:border-[#7EE6F8]/45 group-hover:text-[#7EE6F8]">
-                      <Icon className="h-5 w-5" />
+                  {/* Visual dot-matrix motif header matching QDT cards */}
+                  <div className="relative h-40 overflow-hidden rounded-lg border border-white/[0.06] bg-[#101315]">
+                    <span className="absolute top-3 left-3 font-mono text-[11px] text-zinc-400">
+                      / {feat.num}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#7EE6F8]" />
+                    <span className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] text-[#67E8F9]">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    <DotPatternArt
+                      variant={feat.art}
+                      className="h-full w-full opacity-90 transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
+
                   <div className="mt-6">
-                    <h3 className="font-display text-base font-semibold text-white">
-                      {feat.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                    <Link
+                      to={feat.to}
+                      className="inline-flex items-center gap-2 text-lg font-medium text-white transition group-hover:text-[#67E8F9]"
+                    >
+                      <span>{feat.title}</span>
+                      <ArrowUpRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#67E8F9]" />
+                    </Link>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
                       {feat.description}
                     </p>
                   </div>
-                </Link>
-              </motion.div>
-            );
-          })}
+
+                  <div className="mt-6 border-t border-white/8 pt-4">
+                    <Link
+                      to={feat.to}
+                      className="inline-flex items-center gap-2 text-xs font-medium text-zinc-200 transition hover:text-[#67E8F9]"
+                    >
+                      <span>Explore view</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* Clean Carousel Stepper matching 00:10 */}
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setFeaturePage((p) => (p === 0 ? 1 : 0))}
+              aria-label="Previous capabilities"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-zinc-300 transition hover:border-[#67E8F9] hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {[0, 1].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setFeaturePage(p)}
+                  aria-label={`Capabilities page ${p + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    featurePage === p ? 'w-7 bg-[#67E8F9]' : 'w-2 bg-white/25 hover:bg-white/45'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setFeaturePage((p) => (p === 1 ? 0 : 1))}
+              aria-label="Next capabilities"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-zinc-300 transition hover:border-[#67E8F9] hover:text-white"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* CLEAN COMPACT ICE-SLATE FOOTER */}
-      <footer className="bg-[#E4E9EF] px-4 py-8 text-[#111322] sm:px-6">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-2.5">
-            <span className="font-display text-sm tracking-wider uppercase">
-              <span className="font-light text-slate-600">CODE</span>
-              <span className="font-bold text-[#111322]">ATLAS</span>
+      {/* =====================================================================
+          SECTION 3: LIVE REQUEST/RESPONSE TRACE DEMO (Split Selector + Animated SVG Loop)
+          ===================================================================== */}
+      <section
+        id="demo-flow"
+        aria-labelledby="trace-heading"
+        className="bg-[#F7F8FA] px-4 py-16 text-[#111315] sm:px-6 lg:py-24"
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Left Selector Column matching QDT Technology Step Selector */}
+          <div className="lg:col-span-5">
+            <span className="inline-flex items-center rounded-full border border-zinc-300 bg-white px-3 py-1 text-xs font-medium text-zinc-700">
+              Live Request &amp; Response Trace
             </span>
-            <span className="text-slate-600">
-              Static Analysis + Interactive Architecture Explorer
-            </span>
+
+            <h2
+              id="trace-heading"
+              className="font-display mt-4 text-3xl font-normal tracking-tight text-[#111315] sm:text-4xl"
+            >
+              Watch Requests &amp; Responses Travel End-to-End
+            </h2>
+
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              Click any step or let the trace auto-play. Request packets travel UI to controller in cyan; database responses return in emerald synced to real source lines.
+            </p>
+
+            <div className="mt-5">
+              <Link
+                to="/s/sample-mern-demo?tab=flows"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#23272B]"
+              >
+                <span>Open Full Flow Player</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#67E8F9]" />
+              </Link>
+            </div>
+
+            <div className="mt-8">
+              <div className="mb-2.5 flex items-center justify-between text-xs text-zinc-500">
+                <span>Select a trace hop</span>
+                <span className="font-mono">
+                  {stepIdx + 1} / {DEMO_FLOW_STEPS.length}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {DEMO_FLOW_STEPS.map((step, idx) => {
+                  const Icon = step.icon;
+                  const active = idx === stepIdx;
+                  const isResp = step.tone === 'response';
+
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => {
+                        setPlaying(false);
+                        setStepIdx(idx);
+                      }}
+                      aria-current={active ? 'step' : undefined}
+                      className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition ${
+                        active
+                          ? 'border-[#101213] bg-[#101213] text-white shadow-sm'
+                          : 'border-zinc-200 bg-white text-[#111315] hover:border-zinc-400'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active
+                              ? isResp
+                                ? 'text-emerald-400'
+                                : 'text-[#67E8F9]'
+                              : 'text-zinc-500'
+                          }`}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-xs font-medium sm:text-sm">
+                            {step.label}
+                          </span>
+                          <span
+                            className={`block font-mono text-[10px] uppercase ${
+                              active ? 'text-zinc-400' : 'text-zinc-500'
+                            }`}
+                          >
+                            {step.kind} · {step.tone}
+                          </span>
+                        </span>
+                      </span>
+
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          active
+                            ? isResp
+                              ? 'bg-emerald-400'
+                              : 'bg-[#67E8F9]'
+                            : 'bg-zinc-300'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-5 font-medium text-slate-700">
-            <Link to="/s/sample-mern-demo" className="hover:text-[#111322]">
-              Live Demo
-            </Link>
-            <Link to="/app" className="hover:text-[#111322]">
-              Workspace
-            </Link>
-            <Link to="/sign-in" className="hover:text-[#111322]">
-              Sign in
-            </Link>
+
+          {/* Right Animated SVG Packet Circuit & Code Showcase */}
+          <div className="lg:col-span-7">
+            <LiveTraceVisualizer
+              steps={DEMO_FLOW_STEPS}
+              activeIdx={stepIdx}
+              isPlaying={playing}
+              onSelectStep={(idx) => {
+                setPlaying(false);
+                setStepIdx(idx);
+              }}
+              onTogglePlay={() => setPlaying((p) => !p)}
+              onPrev={handlePrevDemo}
+              onNext={handleNextDemo}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 4: QDT-STYLE DARK FOOTER WITH SILKY WAVE CTA & CLEAN LINKS
+          ===================================================================== */}
+      <footer className="bg-[#101213] px-4 pt-16 pb-10 text-white sm:px-6 lg:pt-20">
+        <div className="mx-auto max-w-6xl">
+          {/* Upper Split CTA + Fluid Wave Graphic Card matching 00:36–00:40 */}
+          <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-14 lg:grid-cols-12">
+            <div className="flex flex-col justify-between lg:col-span-6">
+              <div>
+                <h2 className="font-display text-3xl font-normal tracking-tight text-white sm:text-4xl">
+                  Ready to Map Your Codebase?
+                </h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
+                  Launch the live MERN demo without signing up, or create a workspace to analyze your own folder, ZIP, or GitHub repository.
+                </p>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/s/sample-mern-demo"
+                  className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-xs font-semibold text-[#111315] transition hover:bg-[#67E8F9]"
+                >
+                  <span>Try Live Demo</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+
+                <Show when="signed-out">
+                  <Link
+                    to="/sign-up"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 text-xs font-medium text-white transition hover:border-[#67E8F9]"
+                  >
+                    <span>Create Account</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Show>
+
+                <Show when="signed-in">
+                  <Link
+                    to="/app"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 text-xs font-medium text-white transition hover:border-[#67E8F9]"
+                  >
+                    <span>Open Workspace</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Show>
+              </div>
+            </div>
+
+            <div className="relative flex min-h-[210px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F11] p-6 lg:col-span-6">
+              <div className="pointer-events-none absolute inset-0">
+                <SilkWaveArtwork />
+              </div>
+
+              <p className="relative z-10 max-w-xs text-xs leading-relaxed text-zinc-300">
+                Explore real React pages, Express endpoints, MongoDB schemas, Guided Tours, and ARCHITECTURE.md exports in seconds.
+              </p>
+
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <span className="font-mono text-[11px] text-[#67E8F9]">
+                  /s/sample-mern-demo
+                </span>
+                <Link
+                  to="/s/sample-mern-demo?tour=1"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-[#111315] shadow-sm transition hover:bg-[#67E8F9]"
+                >
+                  <span>Launch Tour</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Lower Clean Multi-Column Links matching 00:40–00:41 */}
+          <div className="grid grid-cols-1 gap-8 pt-10 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <div className="flex items-center gap-3">
+                <span className="font-display text-lg font-bold tracking-tight text-white uppercase">
+                  CODEATLAS
+                </span>
+                <span className="border-l border-white/15 pl-3 text-[11px] leading-tight text-zinc-400">
+                  Interactive Maps
+                  <br />
+                  &amp; Flow Traces
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+              <div>
+                <h3 className="font-mono text-[10px] font-semibold tracking-widest text-zinc-400 uppercase">
+                  Quick Links
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-zinc-300">
+                  <li>
+                    <Link to="/s/sample-mern-demo" className="hover:text-[#67E8F9]">
+                      Live Demo
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=architecture" className="hover:text-[#67E8F9]">
+                      Architecture Map
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=flows" className="hover:text-[#67E8F9]">
+                      Flow Player
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tour=1" className="hover:text-[#67E8F9]">
+                      Guided Tour
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-mono text-[10px] font-semibold tracking-widest text-zinc-400 uppercase">
+                  Insights
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-zinc-300">
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=blast" className="hover:text-[#67E8F9]">
+                      Blast Radius
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=data-model" className="hover:text-[#67E8F9]">
+                      Data Model ER
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=api-map" className="hover:text-[#67E8F9]">
+                      API Map
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/s/sample-mern-demo?tab=health" className="hover:text-[#67E8F9]">
+                      Code Health
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-mono text-[10px] font-semibold tracking-widest text-zinc-400 uppercase">
+                  Workspace
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-zinc-300">
+                  <li>
+                    <Link to="/app" className="hover:text-[#67E8F9]">
+                      Projects
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/sign-in" className="hover:text-[#67E8F9]">
+                      Sign in
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/sign-up" className="hover:text-[#67E8F9]">
+                      Create account
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[11px] text-zinc-400">
+            <span>© {new Date().getFullYear()} CODEATLAS. Static AST Codebase Intelligence.</span>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase transition hover:text-[#67E8F9]"
+            >
+              <span>Back to the top</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </footer>
