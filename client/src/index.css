@@ -18,6 +18,23 @@
     background-color: #101213;
   }
 
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -29,7 +46,7 @@
     background-color: #101213;
     color: #f4f4f5;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,
@@ -64,14 +81,50 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Crisp matte dark showcase card with faint diagonal wire grid */
+/* Crisp matte dark showcase card with faint diagonal wire grid + interactive spotlight */
 .qdt-dark-card {
+  position: relative;
   background-color: #131618;
   background-image:
     linear-gradient(135deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(45deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 48px 48px;
   border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qdt-dark-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spotlight-x, 50%) var(--spotlight-y, 20%),
+    rgba(103, 232, 249, 0.12),
+    rgba(93, 167, 182, 0.04) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.qdt-dark-card:hover::before {
+  opacity: 1;
+}
+
+.qdt-dark-card:hover {
+  border-color: rgba(103, 232, 249, 0.28);
+  box-shadow: 0 24px 60px -28px rgba(103, 232, 249, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qdt-dark-card {
+    transition: border-color 0.2s ease;
+  }
+  .qdt-dark-card::before {
+    display: none;
+  }
 }
 
 /* Dark theme overrides for React Flow Controls & MiniMap */
