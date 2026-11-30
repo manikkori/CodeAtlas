@@ -72,7 +72,7 @@ export async function exportReactFlowAsImage({
 
   let targetEl = rootEl;
   let options = {
-    backgroundColor: '#090A0F',
+    backgroundColor: '#0B0D0E',
     pixelRatio: format === 'png' ? 2 : 1,
     filter: shouldFilterExportNode,
   };
@@ -86,7 +86,7 @@ export async function exportReactFlowAsImage({
 
     targetEl = viewportEl;
     options = {
-      backgroundColor: '#090A0F',
+      backgroundColor: '#0B0D0E',
       width,
       height,
       pixelRatio: format === 'png' ? 2 : 1,

@@ -77,9 +77,9 @@ export default function EmbedProjectPage() {
 
   if (loading) {
     return (
-      <main className="flex h-screen w-screen items-center justify-center bg-[#111322] p-4">
-        <div className="glass-panel flex items-center gap-3 rounded-xl px-5 py-3 text-xs text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7EE6F8]" />
+      <main className="flex h-screen w-screen items-center justify-center bg-[#101213] p-4">
+        <div className="qdt-dark-card flex items-center gap-3 rounded-xl px-5 py-3 text-xs text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Loading embedded CodeAtlas map...</span>
         </div>
       </main>
@@ -88,8 +88,8 @@ export default function EmbedProjectPage() {
 
   if (error || !data?.project) {
     return (
-      <main className="flex h-screen w-screen items-center justify-center bg-[#111322] p-4">
-        <div className="glass-panel max-w-sm rounded-2xl p-6 text-center">
+      <main className="flex h-screen w-screen items-center justify-center bg-[#101213] p-4">
+        <div className="qdt-dark-card max-w-sm rounded-2xl p-6 text-center">
           <AlertCircle className="mx-auto h-6 w-6 text-red-400" />
           <h1 className="mt-2.5 text-sm font-semibold text-white">
             Embedded project unavailable
@@ -105,11 +105,11 @@ export default function EmbedProjectPage() {
   const { project, graph, tour } = data;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#111322]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#101213]">
       {/* Minimal chrome embed bar */}
-      <header className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0D1017]/95 px-3 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B0D0F]/95 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
             <Compass className="h-3.5 w-3.5" />
           </span>
           <span className="truncate text-xs font-semibold text-white">
@@ -127,9 +127,9 @@ export default function EmbedProjectPage() {
           <button
             type="button"
             onClick={() => setMode('architecture')}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
               mode === 'architecture'
-                ? 'bg-[#7C5CFF] text-white'
+                ? 'bg-[#67E8F9] text-[#101213]'
                 : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
             }`}
           >
@@ -140,9 +140,9 @@ export default function EmbedProjectPage() {
           <button
             type="button"
             onClick={() => setMode('flows')}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
               mode === 'flows'
-                ? 'bg-[#7C5CFF] text-white'
+                ? 'bg-[#67E8F9] text-[#101213]'
                 : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
             }`}
           >
@@ -154,7 +154,7 @@ export default function EmbedProjectPage() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="inline-flex items-center gap-1 rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-2.5 py-1 text-xs font-medium text-[#22D3EE] transition hover:bg-[#22D3EE]/20"
+              className="inline-flex items-center gap-1 rounded-md border border-[#34D399]/35 bg-[#34D399]/12 px-2.5 py-1 text-xs font-medium text-[#34D399] transition hover:bg-[#34D399]/20"
             >
               <Play className="h-3 w-3" />
               Tour

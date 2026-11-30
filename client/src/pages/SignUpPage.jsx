@@ -24,8 +24,8 @@ export default function SignUpPage() {
         </Link>
 
         <ClerkLoading>
-          <div className="glass-panel flex items-center justify-center gap-3 rounded-2xl p-8 text-sm text-zinc-300">
-            <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <div className="qdt-dark-card flex items-center justify-center gap-3 rounded-2xl p-8 text-sm text-zinc-300">
+            <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
             <span>Loading sign-up...</span>
           </div>
         </ClerkLoading>

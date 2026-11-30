@@ -11,8 +11,8 @@ export default function ProtectedRoute({ children }) {
   if (!isLoaded) {
     return (
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-4xl items-center justify-center px-4">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Verifying session...</span>
         </div>
       </div>

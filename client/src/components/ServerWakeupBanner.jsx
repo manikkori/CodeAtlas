@@ -25,8 +25,8 @@ export default function ServerWakeupBanner() {
           aria-live="polite"
           className="fixed top-18 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2"
         >
-          <div className="glass-panel flex items-center gap-3 rounded-xl border border-[#7C5CFF]/40 px-4 py-3 shadow-2xl shadow-black/60">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7C5CFF]/20 text-[#7C5CFF]">
+          <div className="qdt-dark-card flex items-center gap-3 rounded-xl border-[#67E8F9]/35 px-4 py-3 shadow-2xl shadow-black/70">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#67E8F9]/15 text-[#67E8F9]">
               <Server className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -38,7 +38,7 @@ export default function ServerWakeupBanner() {
                 {status.attempt} of {status.maxRetries})...
               </p>
             </div>
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#22D3EE]" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#34D399]" />
           </div>
         </motion.div>
       )}

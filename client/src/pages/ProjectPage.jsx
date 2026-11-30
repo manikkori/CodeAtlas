@@ -326,24 +326,24 @@ export default function ProjectPage() {
       <main
         aria-busy="true"
         aria-label="Loading project explorer"
-        className="flex h-[calc(100vh-4rem)] flex-col bg-[#111322]"
+        className="flex h-[calc(100vh-4rem)] flex-col bg-[#101213]"
       >
-        <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/90 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012]/90 px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="h-8 w-20 animate-pulse rounded-lg bg-white/8" />
-            <div className="h-7 w-7 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+            <div className="h-7 w-7 animate-pulse rounded-lg bg-[#67E8F9]/20" />
             <div className="h-5 w-40 animate-pulse rounded bg-white/10" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-8 w-24 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+            <div className="h-8 w-24 animate-pulse rounded-lg bg-[#67E8F9]/20" />
             <div className="h-8 w-18 animate-pulse rounded-lg bg-white/8" />
           </div>
         </div>
         <div className="flex flex-1 gap-4 p-4">
-          <div className="hidden w-64 animate-pulse rounded-2xl border border-white/8 bg-[#0E1017]/70 md:block" />
-          <div className="flex flex-1 items-center justify-center rounded-2xl border border-white/8 bg-[#0E1017]/50">
-            <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
-              <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <div className="hidden w-64 animate-pulse rounded-2xl border border-white/[0.08] bg-[#0C0F11]/70 md:block" />
+          <div className="flex flex-1 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#0C0F11]/50">
+            <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
+              <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
               <span>Loading project explorer...</span>
             </div>
           </div>
@@ -355,7 +355,7 @@ export default function ProjectPage() {
   if (projectError || !project) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
           <AlertCircle className="mx-auto h-7 w-7 text-red-400" />
           <h1 className="mt-3 text-lg font-semibold text-white">
             Unable to open project
@@ -365,7 +365,7 @@ export default function ProjectPage() {
           </p>
           <Link
             to="/app"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF]"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to projects
@@ -385,14 +385,14 @@ export default function ProjectPage() {
           project.stats?.totalSize || 0
         )}`}
         titleBadge={
-          <span className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#7EE6F8]/12 text-[#7EE6F8] sm:inline-flex">
+          <span className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#67E8F9]/12 text-[#67E8F9] sm:inline-flex">
             <SourceIcon className="h-3.5 w-3.5" />
           </span>
         }
         leftAction={
           <Link
             to="/app"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Projects</span>
@@ -406,7 +406,7 @@ export default function ProjectPage() {
             <button
               type="button"
               onClick={() => handleOpenTour(false)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7EE6F8] px-2.5 py-1.5 text-xs font-semibold text-[#111322] shadow-sm transition hover:bg-[#5FD9EE]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9]"
             >
               <Compass className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Guided tour</span>
@@ -419,7 +419,7 @@ export default function ProjectPage() {
               aria-label="Share project"
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 project.isPublic
-                  ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20'
+                  ? 'border-[#34D399]/40 bg-[#34D399]/12 text-[#34D399] hover:bg-[#34D399]/20'
                   : 'border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:text-white'
               }`}
             >
@@ -433,9 +433,9 @@ export default function ProjectPage() {
               type="button"
               onClick={() => setExportModalOpen(true)}
               aria-label="Export project diagrams or documentation"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
             >
-              <Download className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              <Download className="h-3.5 w-3.5 text-[#67E8F9]" />
               <span className="hidden sm:inline">Export</span>
             </button>
           </div>
@@ -563,13 +563,13 @@ export default function ProjectPage() {
 
       {activeTab === 'files' && (
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-          <div className="flex items-center justify-between border-b border-white/8 bg-[#121526] px-3 py-1.5 md:hidden">
+          <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012] px-3 py-1.5 md:hidden">
             <button
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-200"
             >
-              <Folder className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              <Folder className="h-3.5 w-3.5 text-[#67E8F9]" />
               {sidebarOpen ? 'Hide file tree' : 'Browse files'}
             </button>
             {activePath && (
@@ -580,7 +580,7 @@ export default function ProjectPage() {
           </div>
 
           {sidebarOpen && (
-            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/8 bg-[#101322] md:max-h-none md:w-68 md:border-r md:border-b-0">
+            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/[0.08] bg-[#0B0D0F] md:max-h-none md:w-68 md:border-r md:border-b-0">
               <FileTree
                 key={id}
                 tree={treeData.tree}

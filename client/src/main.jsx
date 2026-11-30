@@ -13,13 +13,13 @@ const HAS_VALID_KEY =
 
 function MissingConfigScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#111322] px-4 text-zinc-100">
-      <div className="glass-panel w-full max-w-lg rounded-2xl p-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#101213] px-4 text-zinc-100">
+      <div className="qdt-dark-card w-full max-w-lg rounded-2xl p-6">
         <h1 className="text-lg font-semibold text-white">
           Clerk configuration required
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          Set <code className="font-mono text-[#22D3EE]">VITE_CLERK_PUBLISHABLE_KEY</code>{' '}
+          Set <code className="font-mono text-[#67E8F9]">VITE_CLERK_PUBLISHABLE_KEY</code>{' '}
           in <code className="font-mono text-zinc-200">client/.env</code> and
           restart the Vite dev server.
         </p>
@@ -44,9 +44,9 @@ createRoot(document.getElementById('root')).render(
           appearance={{
             theme: dark,
             variables: {
-              colorPrimary: '#7C5CFF',
-              colorPrimaryForeground: '#FFFFFF',
-              colorBackground: '#10121A',
+              colorPrimary: '#67E8F9',
+              colorPrimaryForeground: '#101213',
+              colorBackground: '#131618',
             },
           }}
         >

@@ -228,18 +228,18 @@ export default function SharedProjectPage() {
       <main
         aria-busy="true"
         aria-label="Loading shared architecture"
-        className="flex h-[calc(100vh-4rem)] flex-col bg-[#111322]"
+        className="flex h-[calc(100vh-4rem)] flex-col bg-[#101213]"
       >
-        <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/90 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012]/90 px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="h-7 w-7 animate-pulse rounded-lg bg-white/10" />
             <div className="h-5 w-44 animate-pulse rounded bg-white/10" />
           </div>
-          <div className="h-8 w-36 animate-pulse rounded-lg bg-[#7C5CFF]/25" />
+          <div className="h-8 w-36 animate-pulse rounded-lg bg-[#67E8F9]/20" />
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
-          <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
-            <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-200">
+            <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
             <span>Loading shared architecture...</span>
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function SharedProjectPage() {
   if (error || !sharePayload?.project) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
           <AlertCircle className="mx-auto h-7 w-7 text-red-400" />
           <h1 className="mt-3 text-lg font-semibold text-white">
             Shared project unavailable
@@ -260,7 +260,7 @@ export default function SharedProjectPage() {
           </p>
           <Link
             to="/"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF]"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
           >
             Back to CodeAtlas
           </Link>
@@ -291,9 +291,9 @@ export default function SharedProjectPage() {
         leftAction={
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7EE6F8]/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
           >
-            <Compass className="h-3.5 w-3.5 text-[#7EE6F8]" />
+            <Compass className="h-3.5 w-3.5 text-[#67E8F9]" />
             <span className="hidden sm:inline">Home</span>
           </Link>
         }
@@ -305,7 +305,7 @@ export default function SharedProjectPage() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7EE6F8] px-3 py-1.5 text-xs font-semibold text-[#111322] shadow-sm transition hover:bg-[#5FD9EE]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9]"
             >
               <Play className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Play Guided Tour</span>
@@ -366,10 +366,10 @@ export default function SharedProjectPage() {
 
       {activeTab === 'storyboards' && (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-          <aside className="flex w-full shrink-0 flex-col border-b border-white/8 bg-[#0C0E14] md:w-80 md:border-r md:border-b-0">
-            <div className="border-b border-white/8 p-4">
+          <aside className="flex w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#0B0D0F] md:w-80 md:border-r md:border-b-0">
+            <div className="border-b border-white/[0.08] p-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <BookOpen className="h-4 w-4 text-[#7C5CFF]" />
+                <BookOpen className="h-4 w-4 text-[#67E8F9]" />
                 Saved Storyboards
               </h2>
               <p className="mt-0.5 text-xs text-zinc-400">
@@ -392,11 +392,11 @@ export default function SharedProjectPage() {
                       onClick={() => setSelectedBoardIndex(idx)}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         selected
-                          ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-white'
+                          ? 'border-[#67E8F9]/60 bg-[#67E8F9]/12 text-white'
                           : 'border-white/8 bg-white/[0.02] text-zinc-300 hover:border-white/20'
                       }`}
                     >
-                      <span className="inline-block rounded border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#22D3EE]">
+                      <span className="inline-block rounded border border-[#34D399]/35 bg-[#34D399]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#34D399]">
                         {item.badge}
                       </span>
                       <p className="mt-1.5 text-xs font-semibold text-white">
@@ -482,13 +482,13 @@ export default function SharedProjectPage() {
 
       {showCode && activeTab === 'files' && (
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-          <div className="flex items-center justify-between border-b border-white/8 bg-[#121526] px-3 py-1.5 md:hidden">
+          <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012] px-3 py-1.5 md:hidden">
             <button
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-200"
             >
-              <Code2 className="h-3.5 w-3.5 text-[#7EE6F8]" />
+              <Code2 className="h-3.5 w-3.5 text-[#67E8F9]" />
               {sidebarOpen ? 'Hide file tree' : 'Browse files'}
             </button>
             {activePath && (
@@ -499,7 +499,7 @@ export default function SharedProjectPage() {
           </div>
 
           {sidebarOpen && (
-            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/8 bg-[#101322] md:max-h-none md:w-68 md:border-r md:border-b-0">
+            <aside className="max-h-64 shrink-0 overflow-y-auto border-b border-white/[0.08] bg-[#0B0D0F] md:max-h-none md:w-68 md:border-r md:border-b-0">
               <FileTree
                 key={`share-tree-${shareId}`}
                 tree={tree}

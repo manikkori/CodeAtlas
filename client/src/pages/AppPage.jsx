@@ -111,8 +111,8 @@ export default function AppPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#22D3EE]" />
-              <span className="font-mono uppercase tracking-wider text-[#7C5CFF]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#34D399]" />
+              <span className="font-mono uppercase tracking-wider text-[#67E8F9]">
                 Workspace
               </span>
               {meData?.userId && (
@@ -121,7 +121,7 @@ export default function AppPage() {
                 </span>
               )}
             </div>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {user?.firstName
                 ? `${user.firstName}'s Projects`
                 : 'Your Projects'}
@@ -138,10 +138,10 @@ export default function AppPage() {
               onClick={() => loadDashboard()}
               disabled={loading}
               aria-label="Refresh projects"
-              className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:opacity-50"
             >
               <RefreshCw
-                className={`h-4 w-4 text-[#22D3EE] ${loading ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 text-[#67E8F9] ${loading ? 'animate-spin' : ''}`}
               />
               Refresh
             </button>
@@ -158,7 +158,7 @@ export default function AppPage() {
                   ? `Delete a project first (max ${MAX_PROJECTS_PER_USER})`
                   : 'Create a new project'
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               New project
@@ -211,7 +211,7 @@ export default function AppPage() {
               <button
                 type="button"
                 onClick={() => loadDashboard()}
-                className="rounded-xl bg-[#7C5CFF] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#6D4AFF]"
+                className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
               >
                 Retry
               </button>
@@ -220,8 +220,8 @@ export default function AppPage() {
         )}
 
         {!loading && !error && projects.length === 0 && (
-          <section className="glass-panel rounded-2xl p-12 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+          <section className="qdt-dark-card rounded-2xl p-12 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
               <FolderPlus className="h-6 w-6" />
             </div>
             <h2 className="mt-4 text-lg font-medium text-white">
@@ -234,7 +234,7 @@ export default function AppPage() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF]"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9]"
             >
               <Plus className="h-4 w-4" />
               New project
@@ -256,15 +256,15 @@ export default function AppPage() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, delay: index * 0.04 }}
-                  className="glass-panel flex flex-col justify-between rounded-2xl p-5 transition hover:border-[#7C5CFF]/40"
+                  className="qdt-dark-card flex flex-col justify-between rounded-2xl p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-300">
-                        <SourceIcon className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-300">
+                        <SourceIcon className="h-3.5 w-3.5 text-[#67E8F9]" />
                         {sourceInfo.label}
                       </span>
-                      <span className="rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#22D3EE]">
+                      <span className="rounded-full border border-[#34D399]/35 bg-[#34D399]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#34D399]">
                         {project.status}
                       </span>
                     </div>
@@ -341,9 +341,9 @@ export default function AppPage() {
 
                         <Link
                           to={`/app/projects/${project._id}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-medium text-zinc-100 ring-1 ring-[#7C5CFF]/40 transition hover:bg-[#7C5CFF] hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#67E8F9]/35 bg-[#67E8F9]/12 px-3 py-1.5 text-xs font-semibold text-[#67E8F9] transition hover:bg-[#67E8F9] hover:text-[#101213]"
                         >
-                          Open files
+                          Open explorer
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </>

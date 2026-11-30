@@ -37,12 +37,12 @@ export default function MapExportButtons({
         disabled={Boolean(exportingFormat)}
         onClick={() => handleExport('png')}
         title="Download PNG image of map"
-        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-50"
+        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:opacity-50"
       >
         {exportingFormat === 'png' ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#67E8F9]" />
         ) : (
-          <Download className="h-3.5 w-3.5 text-[#7C5CFF]" />
+          <Download className="h-3.5 w-3.5 text-[#67E8F9]" />
         )}
         PNG
       </button>
@@ -52,12 +52,12 @@ export default function MapExportButtons({
         disabled={Boolean(exportingFormat)}
         onClick={() => handleExport('svg')}
         title="Download SVG vector image of map"
-        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#22D3EE]/50 hover:text-white disabled:opacity-50"
+        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#34D399]/50 hover:text-white disabled:opacity-50"
       >
         {exportingFormat === 'svg' ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#22D3EE]" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#34D399]" />
         ) : (
-          <Download className="h-3.5 w-3.5 text-[#22D3EE]" />
+          <Download className="h-3.5 w-3.5 text-[#34D399]" />
         )}
         SVG
       </button>

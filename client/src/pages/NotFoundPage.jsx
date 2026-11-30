@@ -7,8 +7,8 @@ import { Link } from 'react-router';
 export default function NotFoundPage() {
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-      <div className="glass-panel w-full max-w-md rounded-2xl p-8 text-center">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
+      <div className="qdt-dark-card w-full max-w-md rounded-2xl p-8 text-center">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#67E8F9]/30 bg-[#67E8F9]/12 text-[#67E8F9]">
           <Compass className="h-5 w-5" />
         </div>
         <h1 className="text-xl font-semibold text-white">404 — Page not found</h1>
@@ -18,13 +18,13 @@ export default function NotFoundPage() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#6D4AFF]"
+            className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
           >
             Return home
           </Link>
           <Link
             to="/s/sample-mern-demo"
-            className="inline-flex items-center justify-center rounded-xl border border-white/12 bg-white/5 px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/25 hover:text-white"
+            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
           >
             Try live demo
           </Link>

@@ -17,9 +17,9 @@ const TONE_STYLES = {
     iconColor: 'text-red-400',
   },
   info: {
-    border: 'border-[#7C5CFF]/45',
+    border: 'border-[#67E8F9]/45',
     icon: Info,
-    iconColor: 'text-[#22D3EE]',
+    iconColor: 'text-[#67E8F9]',
   },
 };
 
@@ -75,7 +75,7 @@ export function ToastProvider({ children }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reducedMotion ? undefined : { opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.16 }}
-                className={`glass-panel pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-[#0E111A]/95 px-3.5 py-3 shadow-2xl ${cfg.border}`}
+                className={`glass-panel pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-[#0C0F11]/95 px-3.5 py-3 shadow-2xl ${cfg.border}`}
               >
                 <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.iconColor}`} />
                 <p className="min-w-0 flex-1 text-xs leading-relaxed text-zinc-100">
