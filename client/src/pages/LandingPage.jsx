@@ -478,7 +478,6 @@ export default function LandingPage() {
   useSmoothScroll(!reducedMotion);
 
   const rootRef = useRef(null);
-  const progressRef = useRef(null);
   const heroBannerRef = useRef(null);
   const heroWaveParallaxRef = useRef(null);
   const featuresSectionRef = useRef(null);
@@ -512,25 +511,7 @@ export default function LandingPage() {
     if (reducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Hairline top scroll progress bar
-      if (progressRef.current) {
-        gsap.fromTo(
-          progressRef.current,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: rootRef.current,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.2,
-            },
-          }
-        );
-      }
-
-      // 2. Hero opening timeline (crisp staggered architectural entrance)
+      // 1. Hero opening timeline (crisp staggered architectural entrance)
       const heroTl = gsap.timeline({
         defaults: { ease: 'power3.out', clearProps: 'all' },
       });
@@ -699,16 +680,6 @@ export default function LandingPage() {
 
   return (
     <main ref={rootRef} className="relative bg-white text-[#111315]">
-      {/* Fixed 2px Glacier-Cyan Scroll Progress Hairline under sticky Navbar */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-16 right-0 left-0 z-30 h-[2px] bg-transparent"
-      >
-        <div
-          ref={progressRef}
-          className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-[#5DA7B6] via-[#67E8F9] to-emerald-400"
-        />
-      </div>
 
       {/* =====================================================================
           SECTION 1: SPLIT QDT HERO (Animated Dot-Wave Dark Top + Clean White Bottom)
