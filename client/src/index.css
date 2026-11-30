@@ -1,19 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-accent: #7c5cff;
+  --color-accent: #7ee6f8;
+  --color-violet-accent: #7c5cff;
   --color-response: #22d3ee;
-  --color-surface: #0e1017;
+  --color-surface: #181b2e;
+  --color-canvas: #111322;
+  --color-ice: #e4e9ef;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #111322;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   html,
   body {
-    background-color: #090a0f;
-    color: #f4f4f5;
+    background-color: #111322;
+    color: #f4f4f6;
     font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
   }
 
   button:focus-visible,
@@ -21,30 +43,68 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #7c5cff;
+    outline: 2px solid #7ee6f8;
     outline-offset: 2px;
   }
 }
 
+/* WaveNet-inspired frosted slate glass surfaces */
 .glass-panel {
-  background: rgba(16, 18, 26, 0.72);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(24, 27, 46, 0.88) 55%,
+    rgba(19, 22, 38, 0.94) 100%
+  );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .glass-panel-subtle {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.035);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Luminous ice-cyan highlight card surface (featured WaveNet bento/pricing style) */
+.cyan-glow-card {
+  background: linear-gradient(148deg, #98f1ff 0%, #74e2f7 48%, #53cce3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 20px 55px -12px rgba(126, 230, 248, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Hairline editorial pill button */
+.wave-hairline-btn {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.02);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.wave-hairline-btn:hover {
+  border-color: #7ee6f8;
+  background: rgba(126, 230, 248, 0.08);
+}
+
+/* Subtle topographic contour lines for deep navy hero / CTA bands */
+.topo-contour-bg {
+  background-color: #111322;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600' fill='none'%3E%3Cpath d='M-60 95C160 15 310 190 520 115C710 47 820 155 960 75' stroke='rgba(255,255,255,0.045)' stroke-width='1.2'/%3E%3Cpath d='M-60 150C155 70 305 245 520 165C715 92 825 205 960 125' stroke='rgba(255,255,255,0.04)' stroke-width='1.2'/%3E%3Cpath d='M-60 205C150 125 300 300 520 215C720 137 830 255 960 175' stroke='rgba(126,230,248,0.045)' stroke-width='1.2'/%3E%3Cpath d='M-60 265C145 185 295 360 520 270C725 187 835 305 960 225' stroke='rgba(255,255,255,0.035)' stroke-width='1.2'/%3E%3Cpath d='M-60 325C140 245 290 420 520 330C730 242 840 360 960 280' stroke='rgba(255,255,255,0.03)' stroke-width='1.2'/%3E%3Cpath d='M-60 440C170 370 350 510 560 425C745 350 845 450 960 390' stroke='rgba(126,230,248,0.035)' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 900px 600px;
 }
 
 /* Dark theme overrides for React Flow Controls & MiniMap */
 .react-flow__controls {
-  background: rgba(16, 18, 26, 0.85) !important;
+  background: rgba(20, 23, 40, 0.9) !important;
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 12px !important;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
@@ -58,7 +118,7 @@
 }
 
 .react-flow__controls-button:hover {
-  background: rgba(124, 92, 255, 0.22) !important;
+  background: rgba(126, 230, 248, 0.18) !important;
 }
 
 .react-flow__controls-button:last-child {
@@ -66,9 +126,9 @@
 }
 
 .react-flow__minimap {
-  background: rgba(12, 14, 20, 0.88) !important;
+  background: rgba(17, 19, 34, 0.9) !important;
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 12px !important;
 }
 
@@ -82,9 +142,9 @@
 }
 
 .monaco-range-highlight-cyan {
-  background-color: rgba(34, 211, 238, 0.16) !important;
+  background-color: rgba(126, 230, 248, 0.18) !important;
 }
 
 .monaco-range-lines-margin-cyan {
-  border-left: 3px solid #22d3ee;
+  border-left: 3px solid #7ee6f8;
 }
