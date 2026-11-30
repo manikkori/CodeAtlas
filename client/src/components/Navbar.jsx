@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Show, UserButton } from '@clerk/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
+import { scrollToTarget } from '../hooks/useSmoothScroll';
 
 const NAV_LINKS = [
-  { label: 'Capabilities', href: '/#features' },
-  { label: 'Live Trace', href: '/#demo-flow' },
+  { label: 'Capabilities', hash: '#features', href: '/#features' },
+  { label: 'Live Trace', hash: '#demo-flow', href: '/#demo-flow' },
   { label: 'Live Demo', to: '/s/sample-mern-demo' },
 ];
 
@@ -17,8 +18,9 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isHomeRoute = location.pathname === '/';
   const isAppRoute = location.pathname.startsWith('/app');
-  const isDarkWorkspace = location.pathname !== '/';
+  const isDarkWorkspace = !isHomeRoute;
 
   const headerTone = isDarkWorkspace
     ? 'border-white/8 bg-[#101213]/90 text-zinc-100'
@@ -32,12 +34,26 @@ export default function Navbar() {
     ? 'border border-white/20 bg-white/[0.04] text-white hover:border-[#67E8F9]/60'
     : 'border border-zinc-300 bg-white text-[#111315] hover:border-[#111315]';
 
+  function handleSectionNav(e, item) {
+    setMobileOpen(false);
+    if (isHomeRoute && item.hash) {
+      e.preventDefault();
+      scrollToTarget(item.hash);
+    }
+  }
+
   return (
     <header className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${headerTone}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           to="/"
-          onClick={() => setMobileOpen(false)}
+          onClick={(e) => {
+            setMobileOpen(false);
+            if (isHomeRoute) {
+              e.preventDefault();
+              scrollToTarget(0);
+            }
+          }}
           className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
           <span className="font-display text-lg font-bold tracking-tight uppercase sm:text-xl">
@@ -71,6 +87,7 @@ export default function Navbar() {
               <a
                 key={item.label}
                 href={item.href}
+                onClick={(e) => handleSectionNav(e, item)}
                 className={`text-xs font-medium transition-colors ${linkTone}`}
               >
                 {item.label}
@@ -144,7 +161,7 @@ export default function Navbar() {
                 <a
                   key={item.label}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => handleSectionNav(e, item)}
                   className="rounded-lg px-3 py-2.5 text-sm font-medium transition hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   {item.label}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import gsap from 'gsap';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   Play,
 } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { updateCardSpotlight } from '../lib/pointerFx';
 import DotPatternArt from './DotPatternArt';
 
 // Node anchor coordinates inside the 640x190 schematic SVG
@@ -31,9 +32,11 @@ const CIRCUIT_PATHS = [
 ];
 
 /**
- * Interactive SVG request/response packet tracer + synchronized code snippet panel.
+ * Interactive GSAP-powered SVG request/response packet comet tracer + synchronized code snippet panel.
  */
 export default function LiveTraceVisualizer({
+  flowId = 'auth',
+  routeLabel = 'POST /api/auth/login',
   steps = [],
   activeIdx = 0,
   isPlaying = true,
@@ -44,7 +47,15 @@ export default function LiveTraceVisualizer({
 }) {
   const reducedMotion = useReducedMotion();
   const pathRefs = useRef([]);
-  const [packetPoint, setPacketPoint] = useState(NODE_SLOTS[0]);
+  const nodeRefs = useRef([]);
+  const detailRef = useRef(null);
+  const pulseRingRef = useRef(null);
+
+  const [trail, setTrail] = useState([
+    NODE_SLOTS[0],
+    NODE_SLOTS[0],
+    NODE_SLOTS[0],
+  ]);
 
   const activeStep = steps[activeIdx] || steps[0];
   const isResponse = activeStep?.tone === 'response';
@@ -56,45 +67,97 @@ export default function LiveTraceVisualizer({
     return activeIdx - 1;
   }, [activeIdx]);
 
-  // Animate a physical glowing packet dot along the incoming SVG path segment whenever activeIdx updates
+  // GSAP-powered energy comet + destination node impact pulse
   useEffect(() => {
     const targetPos = NODE_SLOTS[activeIdx] || NODE_SLOTS[0];
     const pathEl = pathRefs.current[incomingEdgeIdx];
+    const destNode = nodeRefs.current[activeIdx];
+    const ringEl = pulseRingRef.current;
 
     if (reducedMotion || !pathEl || typeof pathEl.getTotalLength !== 'function') {
-      setPacketPoint(targetPos);
+      setTrail([targetPos, targetPos, targetPos]);
       return undefined;
     }
 
     const totalLen = pathEl.getTotalLength();
     if (!totalLen) {
-      setPacketPoint(targetPos);
+      setTrail([targetPos, targetPos, targetPos]);
       return undefined;
     }
 
-    let frameId = 0;
-    const duration = 680;
-    const startTime = performance.now();
+    const proxy = { t: 0 };
+    const ctx = gsap.context(() => {
+      gsap.to(proxy, {
+        t: 1,
+        duration: 0.62,
+        ease: 'power3.out',
+        onUpdate: () => {
+          const headD = proxy.t * totalLen;
+          const tail1D = Math.max(0, headD - Math.min(24, totalLen * 0.14));
+          const tail2D = Math.max(0, headD - Math.min(46, totalLen * 0.26));
+          const p0 = pathEl.getPointAtLength(headD);
+          const p1 = pathEl.getPointAtLength(tail1D);
+          const p2 = pathEl.getPointAtLength(tail2D);
+          setTrail([
+            { x: p0.x, y: p0.y },
+            { x: p1.x, y: p1.y },
+            { x: p2.x, y: p2.y },
+          ]);
+        },
+        onComplete: () => {
+          if (destNode) {
+            gsap.fromTo(
+              destNode,
+              { scale: 1 },
+              {
+                scale: 1.04,
+                transformOrigin: '0px 0px',
+                duration: 0.2,
+                yoyo: true,
+                repeat: 1,
+                ease: 'power2.out',
+              }
+            );
+          }
+          if (ringEl) {
+            gsap.fromTo(
+              ringEl,
+              { attr: { r: 6 }, opacity: 0.7 },
+              { attr: { r: 28 }, opacity: 0, duration: 0.55, ease: 'power2.out' }
+            );
+          }
+        },
+      });
+    });
 
-    function animate(now) {
-      const progress = Math.min(1, (now - startTime) / duration);
-      // Cubic ease-out
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const pt = pathEl.getPointAtLength(eased * totalLen);
-      setPacketPoint({ x: pt.x, y: pt.y });
-      if (progress < 1) {
-        frameId = requestAnimationFrame(animate);
-      }
-    }
+    return () => ctx.revert();
+  }, [activeIdx, flowId, incomingEdgeIdx, reducedMotion]);
 
-    frameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frameId);
-  }, [activeIdx, incomingEdgeIdx, reducedMotion]);
+  // Smooth GSAP step detail transition whenever hop or flow changes
+  useEffect(() => {
+    const el = detailRef.current;
+    if (!el || reducedMotion) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0.35, y: 10 },
+        { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform' }
+      );
+    });
+    return () => ctx.revert();
+  }, [activeIdx, flowId, reducedMotion]);
 
   if (!activeStep) return null;
 
+  const head = trail[0] || NODE_SLOTS[0];
+  const wake1 = trail[1] || head;
+  const wake2 = trail[2] || wake1;
+
   return (
-    <div className="qdt-dark-card relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-white shadow-2xl sm:p-7">
+    <div
+      onPointerMove={updateCardSpotlight}
+      className="qdt-dark-card relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-white shadow-2xl sm:p-7"
+    >
       {/* Subtle Dot-Matrix Orbital Accent matching QDT right technology panel */}
       <DotPatternArt
         variant="spiral"
@@ -108,10 +171,10 @@ export default function LiveTraceVisualizer({
             / 00{activeIdx + 1}
           </span>
           <span className="font-mono text-xs font-medium tracking-wider text-zinc-200 uppercase">
-            POST /api/auth/login
+            {routeLabel}
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-300 ${
               isResponse
                 ? 'border-emerald-400/40 bg-emerald-400/12 text-emerald-300'
                 : 'border-cyan-300/40 bg-cyan-300/12 text-[#67E8F9]'
@@ -131,7 +194,7 @@ export default function LiveTraceVisualizer({
             type="button"
             onClick={onPrev}
             aria-label="Previous trace step"
-            className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:border-[#67E8F9] hover:text-white"
+            className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:scale-105 hover:border-[#67E8F9] hover:text-white active:scale-95"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
           </button>
@@ -140,7 +203,7 @@ export default function LiveTraceVisualizer({
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? 'Pause live trace' : 'Play live trace'}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#67E8F9]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#67E8F9] active:scale-95"
           >
             {isPlaying ? (
               <>
@@ -159,7 +222,7 @@ export default function LiveTraceVisualizer({
             type="button"
             onClick={onNext}
             aria-label="Next trace step"
-            className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:border-[#67E8F9] hover:text-white"
+            className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-zinc-200 transition hover:scale-105 hover:border-[#67E8F9] hover:text-white active:scale-95"
           >
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -172,11 +235,11 @@ export default function LiveTraceVisualizer({
           viewBox="0 0 640 190"
           role="img"
           aria-label="Request and response pipeline diagram"
-          className="h-auto min-w-[460px] w-full select-none"
+          className="h-auto min-w-[440px] w-full select-none"
         >
           <defs>
-            <filter id="packetGlow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
+            <filter id="packetGlow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="4.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -198,22 +261,40 @@ export default function LiveTraceVisualizer({
                   d={d}
                   fill="none"
                   stroke={isActiveEdge ? edgeStroke : 'rgba(255,255,255,0.14)'}
-                  strokeWidth={isActiveEdge ? 2.4 : 1.3}
+                  strokeWidth={isActiveEdge ? 2.5 : 1.3}
                   strokeDasharray={edgeIdx === 5 ? '5 4' : undefined}
+                  strokeOpacity={isActiveEdge ? 0.95 : 1}
                 />
               </g>
             );
           })}
 
-          {/* Traveling Luminous Packet Dot */}
-          <g transform={`translate(${packetPoint.x}, ${packetPoint.y})`}>
+          {/* Expanding Impact Ripple on Active Target Slot */}
+          <circle
+            ref={pulseRingRef}
+            cx={NODE_SLOTS[activeIdx]?.x || 100}
+            cy={NODE_SLOTS[activeIdx]?.y || 48}
+            r="6"
+            fill="none"
+            stroke={activeColor}
+            strokeWidth="1.5"
+            opacity="0"
+          />
+
+          {/* Trailing Energy Comet Wake */}
+          <circle cx={wake2.x} cy={wake2.y} r="2.8" fill={activeColor} fillOpacity="0.24" />
+          <circle cx={wake1.x} cy={wake1.y} r="3.8" fill={activeColor} fillOpacity="0.48" />
+
+          {/* Leading Luminous Packet Head */}
+          <g transform={`translate(${head.x}, ${head.y})`}>
             <circle
-              r="11"
+              r="12"
               fill={activeColor}
-              fillOpacity="0.22"
+              fillOpacity="0.25"
               filter="url(#packetGlow)"
             />
-            <circle r="5" fill={activeColor} />
+            <circle r="5.2" fill={activeColor} />
+            <circle r="2.2" fill="#FFFFFF" />
           </g>
 
           {/* Interactive Circuit Nodes */}
@@ -226,40 +307,46 @@ export default function LiveTraceVisualizer({
 
             return (
               <g
-                key={step.id}
+                key={`${flowId}-${step.id}`}
                 transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => onSelectStep?.(idx)}
                 className="cursor-pointer"
               >
-                <rect
-                  x="-74"
-                  y="-24"
-                  width="148"
-                  height="48"
-                  rx="10"
-                  fill={isActive ? '#172125' : '#121517'}
-                  stroke={isActive ? nodeAccent : 'rgba(255,255,255,0.16)'}
-                  strokeWidth={isActive ? 1.8 : 1}
-                />
-                <text
-                  x="-62"
-                  y="-5"
-                  fill={isActive ? nodeAccent : '#8E959E'}
-                  fontSize="9.5"
-                  fontFamily="JetBrains Mono, monospace"
+                <g
+                  ref={(el) => {
+                    nodeRefs.current[idx] = el;
+                  }}
                 >
-                  0{idx + 1} · {step.kind.toUpperCase()}
-                </text>
-                <text
-                  x="-62"
-                  y="13"
-                  fill="#FFFFFF"
-                  fontSize="11.5"
-                  fontWeight="600"
-                  fontFamily="DM Sans, sans-serif"
-                >
-                  {step.label.length > 18 ? `${step.label.slice(0, 17)}…` : step.label}
-                </text>
+                  <rect
+                    x="-74"
+                    y="-24"
+                    width="148"
+                    height="48"
+                    rx="10"
+                    fill={isActive ? '#172227' : '#121517'}
+                    stroke={isActive ? nodeAccent : 'rgba(255,255,255,0.16)'}
+                    strokeWidth={isActive ? 1.9 : 1}
+                  />
+                  <text
+                    x="-62"
+                    y="-5"
+                    fill={isActive ? nodeAccent : '#8E959E'}
+                    fontSize="9.5"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    0{idx + 1} · {step.kind.toUpperCase()}
+                  </text>
+                  <text
+                    x="-62"
+                    y="13"
+                    fill="#FFFFFF"
+                    fontSize="11.5"
+                    fontWeight="600"
+                    fontFamily="DM Sans, sans-serif"
+                  >
+                    {step.label.length > 18 ? `${step.label.slice(0, 17)}…` : step.label}
+                  </text>
+                </g>
               </g>
             );
           })}
@@ -267,11 +354,8 @@ export default function LiveTraceVisualizer({
       </div>
 
       {/* Synchronized Step Explanation & Highlighted Code */}
-      <motion.div
-        key={activeStep.id}
-        initial={reducedMotion ? false : { opacity: 0.4, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
+      <div
+        ref={detailRef}
         className="relative z-10 mt-4 grid gap-3 lg:grid-cols-12"
       >
         <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#0B0D0E]/90 p-3.5 lg:col-span-5">
@@ -291,11 +375,11 @@ export default function LiveTraceVisualizer({
             const highlight = lIdx === 1 || lIdx === 2;
             return (
               <div
-                key={`${activeStep.id}-code-${lIdx}`}
-                className={`rounded px-2 py-0.5 ${
+                key={`${flowId}-${activeStep.id}-code-${lIdx}`}
+                className={`rounded px-2 py-0.5 transition-colors duration-200 ${
                   highlight
                     ? isResponse
-                      ? 'border-l-2 border-emerald-400 bg-emerald-400/10 text-white'
+                      ? 'border-l-2 border-emerald-400 bg-emerald-400/12 text-white'
                       : 'border-l-2 border-[#67E8F9] bg-[#67E8F9]/12 text-white'
                     : 'text-zinc-400'
                 }`}
@@ -305,7 +389,7 @@ export default function LiveTraceVisualizer({
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
