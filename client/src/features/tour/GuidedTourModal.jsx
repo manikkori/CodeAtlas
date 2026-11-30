@@ -93,22 +93,22 @@ export default function GuidedTourModal({
       animate={{ opacity: 1 }}
       exit={reducedMotion ? undefined : { opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex flex-col bg-[#090A0F]/97 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-[#0B0D0E]/98 backdrop-blur-xl"
     >
       {/* Top Cinema Chrome */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0C0E15]/95 px-4 py-3 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0D1012]/95 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
             <Compass className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#22D3EE] uppercase">
+              <span className="rounded-md border border-[#34D399]/35 bg-[#34D399]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#34D399] uppercase">
                 Guided Tour
               </span>
               {tour?.source && (
                 <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
-                  <Sparkles className="h-2.5 w-2.5 text-[#7C5CFF]" />
+                  <Sparkles className="h-2.5 w-2.5 text-[#67E8F9]" />
                   {tour.source === 'ai' ? 'AI Trailer' : 'Auto Trailer'}
                 </span>
               )}
@@ -130,12 +130,12 @@ export default function GuidedTourModal({
               type="button"
               disabled={loading}
               onClick={onRefreshTour}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:opacity-50"
             >
               {loading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7C5CFF]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#67E8F9]" />
               ) : (
-                <RefreshCw className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                <RefreshCw className="h-3.5 w-3.5 text-[#67E8F9]" />
               )}
               Regenerate
             </button>
@@ -167,7 +167,7 @@ export default function GuidedTourModal({
       </header>
 
       {tour?.summary && !loading && !error && (
-        <div className="border-b border-white/8 bg-[#7C5CFF]/[0.06] px-4 py-2 text-xs text-zinc-300 sm:px-6">
+        <div className="border-b border-white/[0.08] bg-[#67E8F9]/[0.05] px-4 py-2 text-xs text-zinc-300 sm:px-6">
           {tour.summary}
         </div>
       )}
@@ -176,8 +176,8 @@ export default function GuidedTourModal({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {loading && (
           <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-            <div className="glass-panel max-w-md rounded-2xl p-6">
-              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#7C5CFF]" />
+            <div className="qdt-dark-card max-w-md rounded-2xl p-6">
+              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#67E8F9]" />
               <h3 className="mt-3 text-base font-semibold text-white">
                 Directing your codebase tour...
               </h3>
@@ -190,7 +190,7 @@ export default function GuidedTourModal({
 
         {!loading && error && (
           <div className="flex flex-1 items-center justify-center p-6">
-            <div className="glass-panel max-w-md rounded-2xl p-6 text-center">
+            <div className="qdt-dark-card max-w-md rounded-2xl p-6 text-center">
               <AlertCircle className="mx-auto h-7 w-7 text-red-400" />
               <h3 className="mt-3 text-base font-semibold text-white">
                 Unable to load guided tour
@@ -200,7 +200,7 @@ export default function GuidedTourModal({
                 <button
                   type="button"
                   onClick={onRefreshTour}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#7C5CFF] px-4 py-2 text-xs font-medium text-white hover:bg-[#6D4AFF]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#101213] hover:bg-[#67E8F9]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Try again

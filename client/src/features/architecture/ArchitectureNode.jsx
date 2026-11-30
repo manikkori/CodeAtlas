@@ -42,30 +42,30 @@ function ArchitectureNode({ data }) {
   const palette = NODE_TYPE_STYLES[node.type] || NODE_TYPE_STYLES.file;
   const Icon = NODE_TYPE_ICONS[node.type] || FileCode2;
 
-  const activeAccent = flowDirection === 'response' ? '#22D3EE' : '#7C5CFF';
+  const activeAccent = flowDirection === 'response' ? '#34D399' : '#67E8F9';
   const effectiveDimmed = isDimmed || isFlowDimmed;
 
   const borderColor = isFlowActive
     ? activeAccent
     : isSelected
-      ? '#7C5CFF'
+      ? '#67E8F9'
       : isMatch
-        ? '#22D3EE'
+        ? '#34D399'
         : isFlowVisited
           ? flowDirection === 'response'
-            ? 'rgba(34, 211, 238, 0.55)'
-            : 'rgba(124, 92, 255, 0.55)'
+            ? 'rgba(52, 211, 153, 0.55)'
+            : 'rgba(103, 232, 249, 0.55)'
           : palette.border;
 
   const boxShadow = isFlowActive
     ? flowDirection === 'response'
-      ? '0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 28px rgba(34, 211, 238, 0.35)'
-      : '0 0 0 2px rgba(124, 92, 255, 0.55), 0 0 28px rgba(124, 92, 255, 0.38)'
+      ? '0 0 0 2px rgba(52, 211, 153, 0.55), 0 0 28px rgba(52, 211, 153, 0.32)'
+      : '0 0 0 2px rgba(103, 232, 249, 0.55), 0 0 28px rgba(103, 232, 249, 0.34)'
     : isSelected
-      ? '0 0 0 2px rgba(124, 92, 255, 0.45), 0 12px 30px rgba(124, 92, 255, 0.28)'
+      ? '0 0 0 2px rgba(103, 232, 249, 0.45), 0 12px 30px rgba(103, 232, 249, 0.24)'
       : isMatch
-        ? '0 0 0 2px rgba(34, 211, 238, 0.45), 0 8px 20px rgba(34, 211, 238, 0.18)'
-        : '0 8px 20px rgba(0, 0, 0, 0.35)';
+        ? '0 0 0 2px rgba(52, 211, 153, 0.45), 0 8px 20px rgba(52, 211, 153, 0.18)'
+        : '0 8px 20px rgba(0, 0, 0, 0.45)';
 
   return (
     <div
@@ -75,11 +75,11 @@ function ArchitectureNode({ data }) {
         borderColor,
         backgroundColor: isFlowActive
           ? flowDirection === 'response'
-            ? 'rgba(34, 211, 238, 0.14)'
-            : 'rgba(124, 92, 255, 0.20)'
+            ? 'rgba(52, 211, 153, 0.14)'
+            : 'rgba(103, 232, 249, 0.16)'
           : isSelected
-            ? 'rgba(124, 92, 255, 0.18)'
-            : 'rgba(16, 18, 26, 0.86)',
+            ? 'rgba(103, 232, 249, 0.14)'
+            : 'rgba(19, 22, 24, 0.9)',
         boxShadow,
         opacity: effectiveDimmed ? 0.18 : 1,
       }}
@@ -125,7 +125,7 @@ function ArchitectureNode({ data }) {
 
         <div className="flex items-center gap-1.5">
           {node.meta?.routePath && (
-            <span className="max-w-[85px] truncate font-mono text-[10px] text-[#22D3EE]">
+            <span className="max-w-[85px] truncate font-mono text-[10px] text-[#67E8F9]">
               {node.meta.routePath}
             </span>
           )}

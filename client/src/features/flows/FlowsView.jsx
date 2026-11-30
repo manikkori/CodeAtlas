@@ -18,7 +18,7 @@ function getMethodColor(title) {
     return 'border-amber-400/35 bg-amber-500/12 text-amber-300';
   }
   if (method === 'DELETE') return 'border-rose-400/35 bg-rose-500/12 text-rose-300';
-  return 'border-[#22D3EE]/35 bg-[#22D3EE]/12 text-[#22D3EE]';
+  return 'border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]';
 }
 
 /**
@@ -97,8 +97,8 @@ export default function FlowsView({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Loading deterministic flows...</span>
         </div>
       </div>
@@ -108,8 +108,8 @@ export default function FlowsView({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load flows' : 'No analysis graph available'}
           </h2>
@@ -120,7 +120,7 @@ export default function FlowsView({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
           >
             {analyzing ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -137,8 +137,8 @@ export default function FlowsView({
   if (flows.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <GitMerge className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <GitMerge className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             No end-to-end flows detected
           </h2>
@@ -153,8 +153,8 @@ export default function FlowsView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-      <aside className="flex max-h-[34vh] w-full shrink-0 flex-col border-b border-white/8 bg-[#121526] md:max-h-none md:w-72 md:border-r md:border-b-0">
-        <div className="border-b border-white/8 p-3">
+      <aside className="flex max-h-[34vh] w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#0B0D0F] md:max-h-none md:w-72 md:border-r md:border-b-0">
+        <div className="border-b border-white/[0.08] p-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wide text-zinc-200 uppercase">
               Flows ({flows.length})
@@ -169,7 +169,7 @@ export default function FlowsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search flows, routes, files..."
               aria-label="Search deterministic flows"
-              className="w-full rounded-lg border border-white/10 bg-[#090A0F] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0B0D0E] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none"
             />
             {search && (
               <button
@@ -207,7 +207,7 @@ export default function FlowsView({
                   }}
                   className={`flex w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition ${
                     isSelected
-                      ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 shadow-lg shadow-[#7C5CFF]/10'
+                      ? 'border-[#67E8F9]/60 bg-[#67E8F9]/12 shadow-lg shadow-[#67E8F9]/10'
                       : 'border-white/6 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'
                   }`}
                 >
@@ -218,7 +218,7 @@ export default function FlowsView({
                       {method}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-400">
-                      <Play className="h-2.5 w-2.5 text-[#7C5CFF]" />
+                      <Play className="h-2.5 w-2.5 text-[#67E8F9]" />
                       {flow.steps?.length || 0} steps
                     </span>
                   </div>

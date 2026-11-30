@@ -48,9 +48,9 @@ export const NODE_TYPE_STYLES = {
   },
   api_call: {
     label: 'API Call',
-    color: '#22D3EE',
-    bg: 'rgba(34, 211, 238, 0.12)',
-    border: 'rgba(34, 211, 238, 0.42)',
+    color: '#67E8F9',
+    bg: 'rgba(103, 232, 249, 0.12)',
+    border: 'rgba(103, 232, 249, 0.42)',
     text: '#A5F3FC',
   },
   route: {
@@ -98,7 +98,7 @@ export const NODE_TYPE_STYLES = {
 };
 
 export const EDGE_TYPE_STYLES = {
-  calls_api: { stroke: '#22D3EE', strokeWidth: 2, label: 'calls api' },
+  calls_api: { stroke: '#67E8F9', strokeWidth: 2, label: 'calls api' },
   handled_by: { stroke: '#2DD4BF', strokeWidth: 1.8, label: 'handled by' },
   applies_middleware: {
     stroke: '#FBBF24',
@@ -414,10 +414,10 @@ export function applyInteractionStyles(
         type: 'arrowclosed',
         width: 15,
         height: 15,
-        color: isConnected ? '#7C5CFF' : styleCfg.stroke,
+        color: isConnected ? '#67E8F9' : styleCfg.stroke,
       },
       style: {
-        stroke: isConnected ? '#7C5CFF' : styleCfg.stroke,
+        stroke: isConnected ? '#67E8F9' : styleCfg.stroke,
         strokeWidth: isConnected ? styleCfg.strokeWidth + 1 : styleCfg.strokeWidth,
         strokeDasharray: styleCfg.strokeDasharray,
         opacity: isDimmed ? 0.12 : isConnected ? 1 : 0.72,

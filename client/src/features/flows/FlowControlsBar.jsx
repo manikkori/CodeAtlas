@@ -29,7 +29,7 @@ export default function FlowControlsBar({
   const isResponse = activeStep?.direction === 'response';
 
   return (
-    <div className="glass-panel mx-auto w-full max-w-2xl rounded-2xl border border-white/12 px-4 py-3 shadow-2xl shadow-black/60">
+    <div className="qdt-dark-card mx-auto w-full max-w-2xl rounded-2xl border border-white/12 px-4 py-3 shadow-2xl shadow-black/70">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <button
@@ -38,7 +38,7 @@ export default function FlowControlsBar({
             disabled={total === 0 || (!loop && stepIndex <= 0)}
             aria-label="Previous step"
             title="Previous step (Left Arrow)"
-            className="rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <SkipBack className="h-4 w-4" />
           </button>
@@ -49,10 +49,10 @@ export default function FlowControlsBar({
             disabled={total === 0}
             aria-label={isPlaying ? 'Pause flow' : 'Play flow'}
             title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium text-white shadow-lg transition disabled:opacity-50 ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#101213] shadow-lg transition disabled:opacity-50 ${
               isResponse
-                ? 'bg-[#0891B2] shadow-[#22D3EE]/25 hover:bg-[#06B6D4]'
-                : 'bg-[#7C5CFF] shadow-[#7C5CFF]/25 hover:bg-[#6D4AFF]'
+                ? 'bg-[#34D399] shadow-[#34D399]/20 hover:bg-[#52E0AC]'
+                : 'bg-[#67E8F9] shadow-[#67E8F9]/20 hover:bg-[#8CF0FC]'
             }`}
           >
             {isPlaying ? (
@@ -74,7 +74,7 @@ export default function FlowControlsBar({
             disabled={total === 0 || (!loop && stepIndex >= total - 1)}
             aria-label="Next step"
             title="Next step (Right Arrow)"
-            className="rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <SkipForward className="h-4 w-4" />
           </button>
@@ -84,8 +84,8 @@ export default function FlowControlsBar({
           <span
             className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
               isResponse
-                ? 'border-[#22D3EE]/40 bg-[#22D3EE]/12 text-[#22D3EE]'
-                : 'border-[#7C5CFF]/45 bg-[#7C5CFF]/15 text-[#C4B5FD]'
+                ? 'border-[#34D399]/40 bg-[#34D399]/12 text-[#34D399]'
+                : 'border-[#67E8F9]/45 bg-[#67E8F9]/15 text-[#67E8F9]'
             }`}
           >
             {isResponse ? 'Response' : 'Request'}
@@ -107,9 +107,9 @@ export default function FlowControlsBar({
                 key={val}
                 type="button"
                 onClick={() => onSpeedChange(val)}
-                className={`rounded-md px-2 py-1 font-mono text-[11px] transition ${
+                className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition ${
                   speed === val
-                    ? 'bg-[#7C5CFF] text-white'
+                    ? 'bg-white text-[#101213]'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -126,7 +126,7 @@ export default function FlowControlsBar({
             title="Loop playback"
             className={`rounded-lg border p-2 transition ${
               loop
-                ? 'border-[#22D3EE]/50 bg-[#22D3EE]/15 text-[#22D3EE]'
+                ? 'border-[#67E8F9]/50 bg-[#67E8F9]/15 text-[#67E8F9]'
                 : 'border-white/10 bg-white/4 text-zinc-400 hover:text-white'
             }`}
           >
@@ -144,7 +144,7 @@ export default function FlowControlsBar({
             value={stepIndex}
             onChange={(e) => onScrub(Number(e.target.value))}
             aria-label="Scrub flow timeline"
-            className="h-1.5 w-full cursor-pointer accent-[#7C5CFF]"
+            className="h-1.5 w-full cursor-pointer accent-[#67E8F9]"
           />
         </div>
       )}

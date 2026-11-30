@@ -86,11 +86,11 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
         initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.16 }}
-        className="glass-panel w-full max-w-lg rounded-2xl border border-white/12 bg-[#0D1017]/95 p-6 shadow-2xl"
+        className="qdt-dark-card w-full max-w-lg rounded-2xl border border-white/12 bg-[#0D1012]/98 p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
               <Share2 className="h-4 w-4" />
             </span>
             <div>
@@ -119,7 +119,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm font-medium text-white">
                 {isPublic ? (
-                  <Globe className="h-4 w-4 text-emerald-400" />
+                  <Globe className="h-4 w-4 text-[#34D399]" />
                 ) : (
                   <Lock className="h-4 w-4 text-zinc-400" />
                 )}
@@ -137,12 +137,12 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
               disabled={saving}
               onClick={() => patchShare({ isPublic: !isPublic })}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-                isPublic ? 'bg-[#7C5CFF]' : 'bg-zinc-700'
+                isPublic ? 'bg-[#67E8F9]' : 'bg-zinc-700'
               } disabled:opacity-60`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                  isPublic ? 'translate-x-6' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full transition ${
+                  isPublic ? 'translate-x-6 bg-[#101213]' : 'translate-x-1 bg-white'
                 }`}
               />
             </button>
@@ -152,7 +152,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
           <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm font-medium text-white">
-                <Code2 className="h-4 w-4 text-[#22D3EE]" />
+                <Code2 className="h-4 w-4 text-[#34D399]" />
                 Show source code in shared view
               </div>
               <p className="mt-0.5 text-xs text-zinc-400">
@@ -167,12 +167,12 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
               disabled={saving}
               onClick={() => patchShare({ showCodeInShare: !showCodeInShare })}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-                showCodeInShare ? 'bg-[#22D3EE]' : 'bg-zinc-700'
+                showCodeInShare ? 'bg-[#34D399]' : 'bg-zinc-700'
               } disabled:opacity-60`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                  showCodeInShare ? 'translate-x-6' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full transition ${
+                  showCodeInShare ? 'translate-x-6 bg-[#101213]' : 'translate-x-1 bg-white'
                 }`}
               />
             </button>
@@ -181,7 +181,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
 
         {saving && (
           <div className="mt-3 flex items-center gap-2 text-xs text-zinc-400">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7C5CFF]" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#67E8F9]" />
             Updating sharing settings...
           </div>
         )}
@@ -203,7 +203,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
                   type="button"
                   disabled={saving}
                   onClick={() => patchShare({ regenerateShareId: true })}
-                  className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-[#22D3EE] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-[#67E8F9] disabled:opacity-50"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Rotate link
@@ -215,16 +215,16 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
                   readOnly
                   value={shareUrl}
                   aria-label="Public share URL"
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#090A0F] px-3 py-2 font-mono text-xs text-zinc-200 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0B0D0E] px-3 py-2 font-mono text-xs text-zinc-200 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => copyText(shareUrl, 'shareUrl')}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-[#7C5CFF]/50 hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-[#67E8F9]/50 hover:text-white"
                 >
                   {copiedField === 'shareUrl' ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#34D399]" />
                       Copied
                     </>
                   ) : (
@@ -239,7 +239,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
                   target="_blank"
                   rel="noreferrer"
                   title="Open shared page in new tab"
-                  className="inline-flex shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 hover:border-[#22D3EE]/50 hover:text-[#22D3EE]"
+                  className="inline-flex shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-200 hover:border-[#67E8F9]/50 hover:text-[#67E8F9]"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
@@ -255,7 +255,7 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
                   href={`/embed/${shareId}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-[11px] text-[#22D3EE] hover:underline"
+                  className="font-mono text-[11px] text-[#67E8F9] hover:underline"
                 >
                   Preview embed
                 </a>
@@ -265,13 +265,13 @@ export default function ShareModal({ isOpen, onClose, project, onProjectUpdated 
                 rows={3}
                 value={iframeSnippet}
                 aria-label="Embed iframe HTML snippet"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#090A0F] px-3 py-2 font-mono text-[11px] text-zinc-300 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0B0D0E] px-3 py-2 font-mono text-[11px] text-zinc-300 focus:outline-none"
               />
               <div className="mt-1.5 flex justify-end">
                 <button
                   type="button"
                   onClick={() => copyText(iframeSnippet, 'iframe')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-[#7C5CFF]/50 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-[#67E8F9]/50 hover:text-white"
                 >
                   {copiedField === 'iframe' ? (
                     <>

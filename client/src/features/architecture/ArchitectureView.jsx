@@ -312,8 +312,8 @@ function ArchitectureMapInner({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Building architecture map...</span>
         </div>
       </div>
@@ -323,8 +323,8 @@ function ArchitectureMapInner({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load architecture graph' : 'No graph available yet'}
           </h2>
@@ -336,7 +336,7 @@ function ArchitectureMapInner({
               type="button"
               disabled={analyzing}
               onClick={onRunAnalysis}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
             >
               {analyzing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -352,8 +352,8 @@ function ArchitectureMapInner({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[#0B0D0E]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] bg-[#0D1012]/95 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
@@ -369,7 +369,7 @@ function ArchitectureMapInner({
               }}
               placeholder="Search nodes, routes, files..."
               aria-label="Search architecture nodes"
-              className="w-56 rounded-lg border border-white/10 bg-[#090A0F] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none sm:w-64"
+              className="w-56 rounded-lg border border-white/10 bg-[#0B0D0E] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none sm:w-64"
             />
             {searchQuery && (
               <button
@@ -388,7 +388,7 @@ function ArchitectureMapInner({
               type="button"
               onClick={handleCycleMatch}
               disabled={matchedNodes.length === 0}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-2.5 py-1.5 font-mono text-[11px] text-[#22D3EE] transition hover:bg-[#22D3EE]/20 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#34D399]/35 bg-[#34D399]/10 px-2.5 py-1.5 font-mono text-[11px] text-[#34D399] transition hover:bg-[#34D399]/20 disabled:opacity-50"
             >
               {matchedNodes.length} match{matchedNodes.length === 1 ? '' : 'es'}
               {matchedNodes.length > 0 && <ChevronRight className="h-3 w-3" />}
@@ -434,16 +434,16 @@ function ArchitectureMapInner({
             <button
               type="button"
               onClick={() => setMobileMode((m) => (m === 'list' ? 'map' : 'list'))}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50"
             >
               {mobileMode === 'list' ? (
                 <>
-                  <Network className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                  <Network className="h-3.5 w-3.5 text-[#67E8F9]" />
                   Map
                 </>
               ) : (
                 <>
-                  <List className="h-3.5 w-3.5 text-[#22D3EE]" />
+                  <List className="h-3.5 w-3.5 text-[#34D399]" />
                   List
                 </>
               )}
@@ -455,12 +455,12 @@ function ArchitectureMapInner({
             onClick={() => setShowFiles((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
               showFiles
-                ? 'border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white'
+                ? 'border-[#67E8F9]/50 bg-[#67E8F9]/14 text-white'
                 : 'border-white/10 bg-white/4 text-zinc-300 hover:border-white/20'
             }`}
           >
             {showFiles ? (
-              <Eye className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <Eye className="h-3.5 w-3.5 text-[#67E8F9]" />
             ) : (
               <EyeOff className="h-3.5 w-3.5 text-zinc-400" />
             )}
@@ -478,9 +478,9 @@ function ArchitectureMapInner({
             onClick={() =>
               rfInstance?.fitView({ padding: 0.16, duration: 350 })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
           >
-            <Maximize className="h-3.5 w-3.5 text-[#22D3EE]" />
+            <Maximize className="h-3.5 w-3.5 text-[#67E8F9]" />
             Fit view
           </button>
         </div>
@@ -490,7 +490,7 @@ function ArchitectureMapInner({
         {isMobileScreen && mobileMode === 'list' ? (
           <div className="min-h-0 flex-1 overflow-y-auto p-3 space-y-2">
             {(searchQuery.trim() ? matchedNodes : subgraph.nodes.filter((n) => n.kind !== 'clusterNode')).length === 0 ? (
-              <div className="glass-panel rounded-2xl p-6 text-center text-xs text-zinc-300">
+              <div className="qdt-dark-card rounded-2xl p-6 text-center text-xs text-zinc-300">
                 No matching architecture nodes found.
               </div>
             ) : (
@@ -507,8 +507,8 @@ function ArchitectureMapInner({
                     onClick={() => setSelectedNodeId(node.id)}
                     className={`w-full rounded-xl border p-3 text-left transition ${
                       active
-                        ? 'border-[#7C5CFF] bg-[#7C5CFF]/15'
-                        : 'border-white/10 bg-[#0D1017]/90 hover:border-white/25'
+                        ? 'border-[#67E8F9] bg-[#67E8F9]/12'
+                        : 'border-white/10 bg-[#0D1012]/90 hover:border-white/25'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -541,7 +541,7 @@ function ArchitectureMapInner({
         <div ref={mapContainerRef} className="relative min-w-0 flex-1">
           {subgraph.nodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6 text-center">
-              <div className="glass-panel max-w-sm rounded-2xl p-6">
+              <div className="qdt-dark-card max-w-sm rounded-2xl p-6">
                 <p className="text-sm font-medium text-white">
                   No matching nodes visible
                 </p>
@@ -555,7 +555,7 @@ function ArchitectureMapInner({
                     setActiveTypes(new Set(FILTERABLE_TYPES));
                     setShowFiles(true);
                   }}
-                  className="mt-4 rounded-lg bg-[#7C5CFF] px-3.5 py-1.5 text-xs font-medium text-white"
+                  className="mt-4 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#101213] hover:bg-[#67E8F9]"
                 >
                   Reset filters
                 </button>
@@ -597,11 +597,11 @@ function ArchitectureMapInner({
                 zoomable
                 nodeColor={(rfNode) => {
                   if (rfNode.type === 'laneHeader') return 'transparent';
-                  if (rfNode.type === 'clusterNode') return '#7C5CFF';
+                  if (rfNode.type === 'clusterNode') return '#67E8F9';
                   const type = rfNode.data?.node?.type;
                   return NODE_TYPE_STYLES[type]?.color || '#64748B';
                 }}
-                maskColor="rgba(9, 10, 15, 0.72)"
+                maskColor="rgba(11, 13, 14, 0.75)"
               />
             </ReactFlow>
           )}
@@ -617,7 +617,7 @@ function ArchitectureMapInner({
                 <button
                   type="button"
                   onClick={() => setExpandedClusters(new Set())}
-                  className="text-[#22D3EE] hover:underline"
+                  className="text-[#67E8F9] hover:underline"
                 >
                   Collapse all
                 </button>

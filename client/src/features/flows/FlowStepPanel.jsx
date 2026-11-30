@@ -8,24 +8,9 @@ import {
   Loader2,
   Lock,
 } from 'lucide-react';
+import { defineCodeAtlasMonacoTheme } from '../../lib/monacoTheme';
 import { NODE_TYPE_ICONS } from '../architecture/ArchitectureNode';
 import { NODE_TYPE_STYLES } from '../architecture/graphLayout';
-
-function defineDarkTheme(monaco) {
-  monaco.editor.defineTheme('codeatlas-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [],
-    colors: {
-      'editor.background': '#090A0F',
-      'editor.lineHighlightBackground': '#7C5CFF14',
-      'editor.selectionBackground': '#7C5CFF38',
-      'editorLineNumber.foreground': '#52525B',
-      'editorLineNumber.activeForeground': '#A1A1AA',
-      'editorGutter.background': '#090A0F',
-    },
-  });
-}
 
 /**
  * Right panel synchronized to the active FlowPlayer step with Monaco line decorations.
@@ -89,7 +74,7 @@ export default function FlowStepPanel({
             ? 'monaco-range-lines-margin-cyan'
             : 'monaco-range-lines-margin',
           overviewRuler: {
-            color: isResponse ? '#22D3EE' : '#7C5CFF',
+            color: isResponse ? '#34D399' : '#67E8F9',
             position: monaco.editor.OverviewRulerLane.Full,
           },
         },
@@ -129,15 +114,15 @@ export default function FlowStepPanel({
       : `${step.file}:${step.startLine}`;
 
   return (
-    <aside className="glass-panel flex max-h-[45vh] w-full shrink-0 flex-col border-t border-white/10 bg-[#141729]/95 lg:max-h-none lg:h-full lg:w-[420px] lg:border-t-0 lg:border-l xl:w-[460px]">
+    <aside className="qdt-dark-card flex max-h-[45vh] w-full shrink-0 flex-col border-t border-white/10 bg-[#0C0F11]/98 lg:max-h-none lg:h-full lg:w-[420px] lg:border-t-0 lg:border-l xl:w-[460px]">
       <div className="border-b border-white/8 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
               className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                 isResponse
-                  ? 'border-[#22D3EE]/40 bg-[#22D3EE]/12 text-[#22D3EE]'
-                  : 'border-[#7C5CFF]/45 bg-[#7C5CFF]/15 text-[#C4B5FD]'
+                  ? 'border-[#34D399]/40 bg-[#34D399]/12 text-[#34D399]'
+                  : 'border-[#67E8F9]/45 bg-[#67E8F9]/15 text-[#67E8F9]'
               }`}
             >
               Step {stepIndex + 1}/{steps.length} · {step.direction}
@@ -160,9 +145,9 @@ export default function FlowStepPanel({
             <button
               type="button"
               onClick={() => onOpenInFiles(step.file)}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
             >
-              <Code2 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <Code2 className="h-3.5 w-3.5 text-[#67E8F9]" />
               Files
             </button>
           )}
@@ -188,7 +173,7 @@ export default function FlowStepPanel({
               type="button"
               onClick={() => onOpenInFiles(step.file)}
               title={lineRangeText}
-              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#22D3EE] transition hover:border-[#22D3EE]/50"
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#67E8F9] transition hover:border-[#67E8F9]/50"
             >
               <FileCode2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{lineRangeText}</span>
@@ -196,7 +181,7 @@ export default function FlowStepPanel({
           ) : (
             <div
               title={lineRangeText}
-              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#22D3EE]"
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-mono text-xs text-[#67E8F9]"
             >
               <FileCode2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{lineRangeText}</span>
@@ -217,15 +202,15 @@ export default function FlowStepPanel({
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
                   active
                     ? resp
-                      ? 'bg-[#22D3EE]/15 text-white ring-1 ring-[#22D3EE]/50'
-                      : 'bg-[#7C5CFF]/20 text-white ring-1 ring-[#7C5CFF]/50'
+                      ? 'bg-[#34D399]/15 text-white ring-1 ring-[#34D399]/50'
+                      : 'bg-[#67E8F9]/15 text-white ring-1 ring-[#67E8F9]/50'
                     : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      resp ? 'bg-[#22D3EE]' : 'bg-[#7C5CFF]'
+                      resp ? 'bg-[#34D399]' : 'bg-[#67E8F9]'
                     }`}
                   />
                   <span className="truncate">{s.title}</span>
@@ -239,11 +224,11 @@ export default function FlowStepPanel({
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 bg-[#090A0F]">
+      <div className="relative min-h-0 flex-1 bg-[#0B0D0E]">
         {!showCode && (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-400">
-              <Lock className="h-4 w-4 text-[#7C5CFF]" />
+              <Lock className="h-4 w-4 text-[#67E8F9]" />
             </div>
             <p className="mt-3 text-xs font-medium text-zinc-200">
               Source code hidden by owner
@@ -262,7 +247,7 @@ export default function FlowStepPanel({
 
         {showCode && filePath && isLoadingFile && (
           <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-300">
-            <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
             <span>Loading {filePath}...</span>
           </div>
         )}
@@ -274,7 +259,7 @@ export default function FlowStepPanel({
             <button
               type="button"
               onClick={() => onLoadFile(filePath)}
-              className="mt-3 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white"
+              className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#101213] hover:bg-[#67E8F9]"
             >
               Retry
             </button>
@@ -288,11 +273,11 @@ export default function FlowStepPanel({
             language={fileData.language || 'plaintext'}
             value={fileData.content}
             theme="codeatlas-dark"
-            beforeMount={defineDarkTheme}
+            beforeMount={defineCodeAtlasMonacoTheme}
             onMount={handleEditorMount}
             loading={
               <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-400">
-                <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
                 <span>Syncing source lines...</span>
               </div>
             }

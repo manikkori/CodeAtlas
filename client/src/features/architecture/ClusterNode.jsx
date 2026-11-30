@@ -11,7 +11,7 @@ function ClusterNode({ data }) {
         height: NODE_HEIGHT,
         opacity: data.isDimmed ? 0.22 : 1,
       }}
-      className="flex cursor-pointer flex-col justify-between rounded-xl border border-dashed border-[#7C5CFF]/50 bg-[#7C5CFF]/10 px-3 py-2.5 backdrop-blur-md transition hover:border-[#7C5CFF] hover:bg-[#7C5CFF]/20"
+      className="flex cursor-pointer flex-col justify-between rounded-xl border border-dashed border-[#67E8F9]/50 bg-[#67E8F9]/10 px-3 py-2.5 backdrop-blur-md transition hover:border-[#67E8F9] hover:bg-[#67E8F9]/18"
     >
       <Handle
         type="target"
@@ -19,12 +19,12 @@ function ClusterNode({ data }) {
         className="!h-2 !w-2 !border-0 !bg-transparent"
       />
 
-      <div className="flex items-center justify-between text-[10px] font-medium text-[#C4B5FD]">
+      <div className="flex items-center justify-between text-[10px] font-medium text-[#67E8F9]">
         <span className="inline-flex items-center gap-1 uppercase">
           <Layers className="h-3 w-3" />
           Cluster ({data.count})
         </span>
-        <span className="inline-flex items-center gap-1 text-[#22D3EE]">
+        <span className="inline-flex items-center gap-1 text-[#34D399]">
           <Maximize2 className="h-3 w-3" />
           Expand
         </span>

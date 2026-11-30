@@ -31,16 +31,16 @@ function HealthNode({ data, selected }) {
     boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.35), 0 8px 24px rgba(239, 68, 68, 0.25)';
   }
   if (focused || selected) {
-    borderColor = '#22D3EE';
-    boxShadow = '0 0 0 2px rgba(34, 211, 238, 0.45), 0 10px 28px rgba(34, 211, 238, 0.22)';
+    borderColor = '#67E8F9';
+    boxShadow = '0 0 0 2px rgba(103, 232, 249, 0.45), 0 10px 28px rgba(103, 232, 249, 0.22)';
   }
 
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between rounded-xl px-3 py-2 text-left backdrop-blur-md transition-opacity duration-150"
       style={{
-        backgroundColor: '#10131C',
-        backgroundImage: `linear-gradient(135deg, ${bgColor}, rgba(13, 16, 24, 0.96))`,
+        backgroundColor: '#131618',
+        backgroundImage: `linear-gradient(135deg, ${bgColor}, rgba(13, 16, 18, 0.96))`,
         border: `1.5px solid ${borderColor}`,
         boxShadow,
         opacity: dimmed ? 0.2 : 1,

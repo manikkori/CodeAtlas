@@ -103,11 +103,11 @@ export default function ExportModal({
         initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.16 }}
-        className="glass-panel w-full max-w-lg rounded-2xl border border-white/12 bg-[#0D1017]/95 p-6 shadow-2xl"
+        className="qdt-dark-card w-full max-w-lg rounded-2xl border border-white/12 bg-[#0D1012]/98 p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#22D3EE]/40 bg-[#22D3EE]/12 text-[#22D3EE]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
               <Download className="h-4 w-4" />
             </span>
             <div>
@@ -136,7 +136,7 @@ export default function ExportModal({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <FileText className="h-4 w-4 text-[#7C5CFF]" />
+                  <FileText className="h-4 w-4 text-[#67E8F9]" />
                   ARCHITECTURE.md
                 </h3>
                 <p className="mt-1 text-xs text-zinc-400">
@@ -150,9 +150,9 @@ export default function ExportModal({
                 type="checkbox"
                 checked={includeAiSummary}
                 onChange={(e) => setIncludeAiSummary(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-[#7C5CFF]"
+                className="h-3.5 w-3.5 rounded accent-[#67E8F9]"
               />
-              <Sparkles className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#67E8F9]" />
               <span>Include optional Groq AI executive summary</span>
             </label>
 
@@ -161,7 +161,7 @@ export default function ExportModal({
                 type="button"
                 disabled={downloadingMd}
                 onClick={handleExportMarkdown}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-xs font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9] disabled:opacity-60"
               >
                 {downloadingMd ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -179,7 +179,7 @@ export default function ExportModal({
                 >
                   {copiedMd ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#34D399]" />
                       Copied
                     </>
                   ) : (
@@ -196,7 +196,7 @@ export default function ExportModal({
           {/* Card 2: PNG / SVG Diagram */}
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <ImageIcon className="h-4 w-4 text-[#22D3EE]" />
+              <ImageIcon className="h-4 w-4 text-[#34D399]" />
               Diagram Image (PNG / SVG)
             </h3>
             <p className="mt-1 text-xs text-zinc-400">
@@ -209,12 +209,12 @@ export default function ExportModal({
                   type="button"
                   disabled={Boolean(exportingImg)}
                   onClick={() => handleExportImage('png')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#7C5CFF]/25 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#67E8F9]/40 bg-[#67E8F9]/12 px-3.5 py-2 text-xs font-medium text-[#67E8F9] transition hover:bg-[#67E8F9]/22 disabled:opacity-60"
                 >
                   {exportingImg === 'png' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Download className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                    <Download className="h-3.5 w-3.5 text-[#67E8F9]" />
                   )}
                   Export PNG
                 </button>
@@ -223,7 +223,7 @@ export default function ExportModal({
                   type="button"
                   disabled={Boolean(exportingImg)}
                   onClick={() => handleExportImage('svg')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#22D3EE]/40 bg-[#22D3EE]/12 px-3.5 py-2 text-xs font-medium text-[#22D3EE] transition hover:bg-[#22D3EE]/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#34D399]/40 bg-[#34D399]/12 px-3.5 py-2 text-xs font-medium text-[#34D399] transition hover:bg-[#34D399]/20 disabled:opacity-60"
                 >
                   {exportingImg === 'svg' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -242,7 +242,7 @@ export default function ExportModal({
                     onClose();
                     onSwitchToArchitecture?.();
                   }}
-                  className="shrink-0 font-medium text-[#22D3EE] hover:underline"
+                  className="shrink-0 font-medium text-[#67E8F9] hover:underline"
                 >
                   Open Map
                 </button>

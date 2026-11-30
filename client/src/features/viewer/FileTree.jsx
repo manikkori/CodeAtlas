@@ -32,7 +32,7 @@ function TreeNode({ node, depth, activePath, expandedDirs, onToggleDir, onSelect
           className="flex w-full items-center gap-1.5 rounded-lg py-1.5 pr-2 text-left text-xs text-zinc-300 transition hover:bg-white/6 hover:text-white"
         >
           <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-          <FolderIcon className="h-3.5 w-3.5 shrink-0 text-[#7C5CFF]" />
+          <FolderIcon className="h-3.5 w-3.5 shrink-0 text-[#67E8F9]" />
           <span className="truncate font-medium">{node.name}</span>
         </button>
 
@@ -66,13 +66,13 @@ function TreeNode({ node, depth, activePath, expandedDirs, onToggleDir, onSelect
       title={node.path}
       className={`flex w-full items-center gap-2 rounded-lg py-1.5 pr-2 text-left text-xs transition ${
         isActive
-          ? 'bg-[#7C5CFF]/20 text-white ring-1 ring-[#7C5CFF]/50'
+          ? 'bg-[#67E8F9]/15 text-white ring-1 ring-[#67E8F9]/45'
           : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
       }`}
     >
       <Icon
         className={`h-3.5 w-3.5 shrink-0 ${
-          isActive ? 'text-[#22D3EE]' : 'text-zinc-500'
+          isActive ? 'text-[#67E8F9]' : 'text-zinc-500'
         }`}
       />
       <span className="truncate font-mono">{node.name}</span>
@@ -124,7 +124,7 @@ export default function FileTree({ tree, files, activePath, onSelectFile }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter files..."
             aria-label="Filter project files"
-            className="w-full rounded-lg border border-white/10 bg-[#090A0F]/90 py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none"
+            className="w-full rounded-lg border border-white/10 bg-[#0B0D0E] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none"
           />
           {query && (
             <button
@@ -157,11 +157,11 @@ export default function FileTree({ tree, files, activePath, onSelectFile }) {
                     onClick={() => onSelectFile(file.path)}
                     className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
                       isActive
-                        ? 'bg-[#7C5CFF]/20 text-white ring-1 ring-[#7C5CFF]/50'
+                        ? 'bg-[#67E8F9]/15 text-white ring-1 ring-[#67E8F9]/45'
                         : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-[#22D3EE]" />
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-[#67E8F9]" />
                     <span className="truncate font-mono">{file.path}</span>
                   </button>
                 );

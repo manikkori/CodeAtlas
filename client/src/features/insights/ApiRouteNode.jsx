@@ -25,20 +25,20 @@ function ApiMapNode({ data }) {
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
         borderColor: isSelected
-          ? '#7C5CFF'
+          ? '#67E8F9'
           : isUnprotectedMutation
             ? '#EF4444'
             : palette.border,
         backgroundColor: isSelected
-          ? 'rgba(124, 92, 255, 0.2)'
+          ? 'rgba(103, 232, 249, 0.14)'
           : isUnprotectedMutation
             ? 'rgba(239, 68, 68, 0.12)'
-            : 'rgba(16, 18, 26, 0.88)',
+            : 'rgba(19, 22, 24, 0.92)',
         boxShadow: isSelected
-          ? '0 0 0 2px rgba(124, 92, 255, 0.45)'
+          ? '0 0 0 2px rgba(103, 232, 249, 0.45)'
           : isUnprotectedMutation
             ? '0 0 0 1px rgba(239, 68, 68, 0.45), 0 8px 20px rgba(239, 68, 68, 0.18)'
-            : '0 8px 20px rgba(0, 0, 0, 0.35)',
+            : '0 8px 20px rgba(0, 0, 0, 0.45)',
       }}
       className="relative flex flex-col justify-between rounded-xl border px-3 py-2.5 backdrop-blur-md transition"
     >

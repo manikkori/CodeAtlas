@@ -206,8 +206,8 @@ export default function AskView({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Preparing AI workspace...</span>
         </div>
       </div>
@@ -217,8 +217,8 @@ export default function AskView({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load analysis' : 'Analyze project first'}
           </h2>
@@ -230,7 +230,7 @@ export default function AskView({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
           >
             {analyzing && <Loader2 className="h-4 w-4 animate-spin" />}
             Run analysis
@@ -242,10 +242,10 @@ export default function AskView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <aside className="flex max-h-[42vh] w-full shrink-0 flex-col border-b border-white/8 bg-[#121526] lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
-        <div className="border-b border-white/8 p-4">
+      <aside className="flex max-h-[42vh] w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#0B0D0F] lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
+        <div className="border-b border-white/[0.08] p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#7C5CFF]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#67E8F9]/30 bg-[#67E8F9]/12 text-[#67E8F9]">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
@@ -272,13 +272,13 @@ export default function AskView({
               onChange={(e) => setQuestionInput(e.target.value)}
               placeholder="How does login work?"
               aria-label="Ask a question about this codebase"
-              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#090A0F] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0B0D0E] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={!questionInput.trim() || asking}
               aria-label="Ask question"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#6D4AFF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {asking ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -295,7 +295,7 @@ export default function AskView({
                 type="button"
                 disabled={asking}
                 onClick={() => submitQuestion(chip)}
-                className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 text-[11px] text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:bg-[#7C5CFF]/15 hover:text-white disabled:opacity-50"
+                className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 text-[11px] text-zinc-300 transition hover:border-[#67E8F9]/50 hover:bg-[#67E8F9]/12 hover:text-white disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -308,14 +308,14 @@ export default function AskView({
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-panel-subtle rounded-xl border border-[#7C5CFF]/35 p-3.5"
+              className="glass-panel-subtle rounded-xl border border-[#67E8F9]/35 p-3.5"
             >
               <div className="flex items-center gap-2 text-xs font-medium text-white">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#22D3EE]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#34D399]" />
                 <span>Thinking...</span>
               </div>
               <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
-                <Wrench className="h-3 w-3 shrink-0 text-[#7C5CFF]" />
+                <Wrench className="h-3 w-3 shrink-0 text-[#67E8F9]" />
                 <span>{thinkingStage}</span>
               </p>
             </motion.div>
@@ -329,12 +329,12 @@ export default function AskView({
           )}
 
           {activeEntry && (
-            <div className="glass-panel rounded-xl p-3.5">
+            <div className="qdt-dark-card rounded-xl p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase ${
                     activeEntry.storyboard.source === 'ai'
-                      ? 'border-[#7C5CFF]/45 bg-[#7C5CFF]/15 text-[#C4B5FD]'
+                      ? 'border-[#67E8F9]/45 bg-[#67E8F9]/12 text-[#67E8F9]'
                       : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
                   }`}
                 >
@@ -343,7 +343,7 @@ export default function AskView({
                     : 'Deterministic Fallback'}
                 </span>
                 {activeEntry.cached && (
-                  <span className="rounded bg-[#22D3EE]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#22D3EE]">
+                  <span className="rounded bg-[#34D399]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#34D399]">
                     cached
                   </span>
                 )}
@@ -394,8 +394,8 @@ export default function AskView({
                       title={`Jump to step ${idx + 1}: ${step.title} (${step.file}:${step.startLine}-${step.endLine})`}
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] transition ${
                         step.direction === 'response'
-                          ? 'border-[#22D3EE]/35 bg-[#22D3EE]/10 text-[#22D3EE] hover:bg-[#22D3EE]/20'
-                          : 'border-[#7C5CFF]/35 bg-[#7C5CFF]/12 text-[#C4B5FD] hover:bg-[#7C5CFF]/20'
+                          ? 'border-[#34D399]/35 bg-[#34D399]/10 text-[#34D399] hover:bg-[#34D399]/20'
+                          : 'border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9] hover:bg-[#67E8F9]/20'
                       }`}
                     >
                       <FileCode2 className="h-2.5 w-2.5" />
@@ -425,11 +425,11 @@ export default function AskView({
                       onClick={() => setActiveId(item.id)}
                       className={`flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
                         selected
-                          ? 'border-[#7C5CFF]/55 bg-[#7C5CFF]/15 text-white'
+                          ? 'border-[#67E8F9]/55 bg-[#67E8F9]/12 text-white'
                           : 'border-white/6 bg-white/[0.02] text-zinc-300 hover:border-white/15'
                       }`}
                     >
-                      <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C5CFF]" />
+                      <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#67E8F9]" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{item.question}</p>
                         <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
@@ -460,8 +460,8 @@ export default function AskView({
         />
       ) : (
         <div className="flex flex-1 items-center justify-center p-8 text-center">
-          <div className="glass-panel max-w-md rounded-2xl p-6">
-            <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+          <div className="qdt-dark-card max-w-md rounded-2xl p-6">
+            <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
             <h3 className="mt-3 text-base font-semibold text-white">
               Ask a question to play a walkthrough
             </h3>

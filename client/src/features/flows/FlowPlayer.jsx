@@ -289,8 +289,8 @@ function FlowPlayerInner({
           height: 14,
           color: isActiveTransition
             ? activeDirection === 'response'
-              ? '#22D3EE'
-              : '#7C5CFF'
+              ? '#34D399'
+              : '#67E8F9'
             : isInFlow
               ? styleCfg.stroke
               : '#3F3F46',
@@ -342,7 +342,7 @@ function FlowPlayerInner({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#111322] lg:flex-row">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#101213] lg:flex-row">
       <div className="relative min-h-[260px] min-w-0 flex-1 lg:min-h-0">
         <ReactFlow
           nodes={rfNodes}
@@ -369,14 +369,14 @@ function FlowPlayerInner({
               if (rfNode.type === 'laneHeader') return 'transparent';
               if (rfNode.data?.isFlowActive) {
                 return rfNode.data.flowDirection === 'response'
-                  ? '#22D3EE'
-                  : '#7C5CFF';
+                  ? '#34D399'
+                  : '#67E8F9';
               }
               if (rfNode.data?.isFlowDimmed) return 'rgba(113,113,122,0.25)';
               const type = rfNode.data?.node?.type;
               return NODE_TYPE_STYLES[type]?.color || '#64748B';
             }}
-            maskColor="rgba(9, 10, 15, 0.72)"
+            maskColor="rgba(11, 13, 14, 0.75)"
           />
         </ReactFlow>
 
@@ -387,20 +387,20 @@ function FlowPlayerInner({
             </span>
             <span className="hidden items-center gap-2 text-[11px] text-zinc-400 sm:inline-flex">
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#7C5CFF]" />
+                <span className="h-2 w-2 rounded-full bg-[#67E8F9]" />
                 Request
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#22D3EE]" />
+                <span className="h-2 w-2 rounded-full bg-[#34D399]" />
                 Response
               </span>
             </span>
             <button
               type="button"
               onClick={fitFlowView}
-              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-300 transition hover:border-[#7C5CFF]/50 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-300 transition hover:border-[#67E8F9]/50 hover:text-white"
             >
-              <Maximize className="h-3 w-3 text-[#22D3EE]" />
+              <Maximize className="h-3 w-3 text-[#67E8F9]" />
               Fit flow
             </button>
           </div>

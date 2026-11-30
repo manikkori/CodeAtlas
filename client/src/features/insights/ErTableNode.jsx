@@ -18,19 +18,19 @@ function ErTableNode({ data }) {
   return (
     <div
       style={{ width: ER_NODE_WIDTH }}
-      className={`overflow-hidden rounded-2xl border bg-[#0E1017]/95 shadow-2xl backdrop-blur-md transition ${
+      className={`overflow-hidden rounded-2xl border bg-[#131618]/96 shadow-2xl backdrop-blur-md transition ${
         isSelected
-          ? 'border-[#7C5CFF] ring-2 ring-[#7C5CFF]/45'
-          : 'border-white/12 hover:border-[#22D3EE]/45'
+          ? 'border-[#67E8F9] ring-2 ring-[#67E8F9]/45'
+          : 'border-white/12 hover:border-[#67E8F9]/45'
       }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border !border-[#22D3EE] !bg-[#090A0F]"
+        className="!h-2.5 !w-2.5 !border !border-[#67E8F9] !bg-[#0B0D0E]"
       />
 
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#7C5CFF]/12 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <Database className="h-4 w-4 shrink-0 text-[#FB7185]" />
           <span className="truncate text-sm font-semibold text-white">
@@ -60,7 +60,7 @@ function ErTableNode({ data }) {
             >
               <div className="flex min-w-0 items-center gap-1.5">
                 {field.ref ? (
-                  <Link2 className="h-3 w-3 shrink-0 text-[#22D3EE]" />
+                  <Link2 className="h-3 w-3 shrink-0 text-[#67E8F9]" />
                 ) : field.unique ? (
                   <KeyRound className="h-3 w-3 shrink-0 text-amber-300" />
                 ) : (
@@ -79,7 +79,7 @@ function ErTableNode({ data }) {
                   {field.type}
                 </span>
                 {field.ref && (
-                  <span className="rounded border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#22D3EE]">
+                  <span className="rounded border border-[#67E8F9]/35 bg-[#67E8F9]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#67E8F9]">
                     {field.ref}
                   </span>
                 )}
@@ -96,7 +96,7 @@ function ErTableNode({ data }) {
             e.stopPropagation();
             onOpenFile?.(model.file);
           }}
-          className="truncate font-mono hover:text-[#22D3EE]"
+          className="truncate font-mono hover:text-[#67E8F9]"
         >
           {model.file}:{model.startLine}
         </button>
@@ -105,7 +105,7 @@ function ErTableNode({ data }) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border !border-[#22D3EE] !bg-[#090A0F]"
+        className="!h-2.5 !w-2.5 !border !border-[#67E8F9] !bg-[#0B0D0E]"
       />
     </div>
   );

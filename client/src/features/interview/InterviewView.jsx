@@ -20,9 +20,9 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { api, extractApiErrorMessage } from '../../lib/api';
 
 const CATEGORY_META = {
-  auth: { label: 'Auth', tone: 'border-violet-400/35 bg-violet-500/12 text-violet-200' },
+  auth: { label: 'Auth', tone: 'border-cyan-400/35 bg-cyan-500/12 text-cyan-200' },
   security: { label: 'Security', tone: 'border-rose-400/35 bg-rose-500/12 text-rose-200' },
-  data_modeling: { label: 'Data modeling', tone: 'border-cyan-400/35 bg-cyan-500/12 text-cyan-200' },
+  data_modeling: { label: 'Data modeling', tone: 'border-sky-400/35 bg-sky-500/12 text-sky-200' },
   error_handling: { label: 'Error handling', tone: 'border-amber-400/35 bg-amber-500/12 text-amber-200' },
   scalability: { label: 'Scalability', tone: 'border-emerald-400/35 bg-emerald-500/12 text-emerald-200' },
 };
@@ -186,8 +186,8 @@ export default function InterviewView({
   if (loadingGraph || loadingCached) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Loading interview practice workspace...</span>
         </div>
       </div>
@@ -197,8 +197,8 @@ export default function InterviewView({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load project graph' : 'Analyze project first'}
           </h2>
@@ -210,7 +210,7 @@ export default function InterviewView({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
           >
             {analyzing ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -231,9 +231,9 @@ export default function InterviewView({
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="glass-panel w-full max-w-lg rounded-2xl p-7 text-center"
+          className="qdt-dark-card w-full max-w-lg rounded-2xl p-7 text-center"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-[#7C5CFF]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]">
             <GraduationCap className="h-6 w-6" />
           </div>
           <h2 className="mt-4 text-lg font-semibold text-white">
@@ -254,7 +254,7 @@ export default function InterviewView({
             type="button"
             disabled={generating}
             onClick={() => handleGenerate(false)}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9] disabled:opacity-60"
           >
             {generating ? (
               <>
@@ -286,12 +286,12 @@ export default function InterviewView({
         {/* 60-Second Project Pitch Card */}
         <section
           aria-labelledby="pitch-heading"
-          className="glass-panel rounded-2xl border border-[#7C5CFF]/30 bg-gradient-to-br from-[#7C5CFF]/[0.1] via-[#0E1017]/90 to-[#22D3EE]/[0.06] p-5 sm:p-6"
+          className="qdt-dark-card rounded-2xl border border-[#67E8F9]/30 bg-gradient-to-br from-[#67E8F9]/[0.08] via-[#101213] to-[#34D399]/[0.06] p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-2 py-0.5 font-mono text-[11px] font-medium text-[#22D3EE]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#67E8F9]/35 bg-[#67E8F9]/12 px-2 py-0.5 font-mono text-[11px] font-medium text-[#67E8F9]">
                   <Clock className="h-3 w-3" />
                   ~{estimatedSeconds}s read ({pitchWordCount} words)
                 </span>
@@ -312,7 +312,7 @@ export default function InterviewView({
               >
                 {copiedPitch ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 text-[#34D399]" />
                     Copied
                   </>
                 ) : (
@@ -327,12 +327,12 @@ export default function InterviewView({
                 type="button"
                 disabled={generating}
                 onClick={() => handleGenerate(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:opacity-60"
               >
                 {generating ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7C5CFF]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#67E8F9]" />
                 ) : (
-                  <RefreshCw className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                  <RefreshCw className="h-3.5 w-3.5 text-[#67E8F9]" />
                 )}
                 Regenerate
               </button>
@@ -360,7 +360,7 @@ export default function InterviewView({
                 onClick={() => setCategoryFilter(cat.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                   categoryFilter === cat.id
-                    ? 'bg-[#7C5CFF] text-white'
+                    ? 'bg-white text-[#101213] font-semibold'
                     : 'border border-white/10 bg-white/4 text-zinc-300 hover:text-white'
                 }`}
               >
@@ -374,7 +374,7 @@ export default function InterviewView({
               aria-label="Filter questions by difficulty"
               value={difficultyFilter}
               onChange={(e) => setDifficultyFilter(e.target.value)}
-              className="rounded-lg border border-white/10 bg-[#0E1017] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-[#7C5CFF] focus:outline-none"
+              className="rounded-lg border border-white/10 bg-[#0D1012] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-[#67E8F9] focus:outline-none"
             >
               <option value="all">All difficulties</option>
               <option value="easy">Easy</option>
@@ -410,8 +410,8 @@ export default function InterviewView({
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.16, delay: Math.min(idx * 0.03, 0.2) }}
-                  className={`glass-panel rounded-2xl p-5 transition ${
-                    isPracticed ? 'border-emerald-500/35' : 'border-white/10'
+                  className={`qdt-dark-card rounded-2xl p-5 transition ${
+                    isPracticed ? 'border-[#34D399]/35' : 'border-white/10'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -458,9 +458,9 @@ export default function InterviewView({
                       return (
                         <div
                           key={`${q.id}-ref-${refIdx}`}
-                          className="inline-flex items-center overflow-hidden rounded-lg border border-white/10 bg-[#090A0F]"
+                          className="inline-flex items-center overflow-hidden rounded-lg border border-white/10 bg-[#0B0D0E]"
                         >
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[11px] text-[#22D3EE]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[11px] text-[#67E8F9]">
                             <FileCode2 className="h-3 w-3 shrink-0" />
                             <span>{refText}</span>
                           </span>
@@ -468,7 +468,7 @@ export default function InterviewView({
                             <button
                               type="button"
                               onClick={() => onShowInCode(ref.nodeId, ref.file, ref.startLine)}
-                              className="inline-flex items-center gap-1 border-l border-white/10 bg-[#7C5CFF]/15 px-2.5 py-1 text-[11px] font-medium text-[#C4B5FD] transition hover:bg-[#7C5CFF] hover:text-white"
+                              className="inline-flex items-center gap-1 border-l border-white/10 bg-[#67E8F9]/12 px-2.5 py-1 text-[11px] font-medium text-[#67E8F9] transition hover:bg-[#67E8F9] hover:text-[#101213]"
                             >
                               <MapPin className="h-3 w-3" />
                               Show in code
@@ -496,7 +496,7 @@ export default function InterviewView({
                       type="button"
                       aria-expanded={isRevealed}
                       onClick={() => toggleReveal(q.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#22D3EE] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#67E8F9] hover:underline"
                     >
                       {isRevealed ? (
                         <>

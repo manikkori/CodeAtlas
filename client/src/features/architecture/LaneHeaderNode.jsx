@@ -9,7 +9,7 @@ function LaneHeaderNode({ data }) {
     >
       <div
         style={{ height: HEADER_HEIGHT }}
-        className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/80 px-4 rounded-t-2xl"
+        className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012]/85 px-4 rounded-t-2xl"
       >
         <span className="text-xs font-semibold tracking-wide text-zinc-200 uppercase">
           {data.title}

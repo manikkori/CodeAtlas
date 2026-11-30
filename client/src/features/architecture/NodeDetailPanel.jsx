@@ -11,24 +11,9 @@ import {
   Lock,
   X,
 } from 'lucide-react';
+import { defineCodeAtlasMonacoTheme } from '../../lib/monacoTheme';
 import { NODE_TYPE_ICONS } from './ArchitectureNode';
 import { NODE_TYPE_STYLES } from './graphLayout';
-
-function defineDarkTheme(monaco) {
-  monaco.editor.defineTheme('codeatlas-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [],
-    colors: {
-      'editor.background': '#090A0F',
-      'editor.lineHighlightBackground': '#7C5CFF14',
-      'editor.selectionBackground': '#7C5CFF38',
-      'editorLineNumber.foreground': '#52525B',
-      'editorLineNumber.activeForeground': '#A1A1AA',
-      'editorGutter.background': '#090A0F',
-    },
-  });
-}
 
 /**
  * Right slide-over inspector for a selected graph node with synchronized Monaco line highlights.
@@ -103,7 +88,7 @@ export default function NodeDetailPanel({
           className: 'monaco-range-highlight',
           linesDecorationsClassName: 'monaco-range-lines-margin',
           overviewRuler: {
-            color: '#7C5CFF',
+            color: '#67E8F9',
             position: monaco.editor.OverviewRulerLane.Full,
           },
         },
@@ -137,7 +122,7 @@ export default function NodeDetailPanel({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 28 }}
       transition={{ duration: 0.2 }}
-      className="glass-panel fixed inset-x-0 top-16 bottom-0 z-30 flex w-full flex-col border-l border-white/10 bg-[#141729]/97 md:static md:inset-auto md:h-full md:w-[410px] lg:w-[460px]"
+      className="qdt-dark-card fixed inset-x-0 top-16 bottom-0 z-30 flex w-full flex-col border-l border-white/10 bg-[#0C0F11]/98 md:static md:inset-auto md:h-full md:w-[410px] lg:w-[460px]"
     >
       <div className="flex items-start justify-between gap-3 border-b border-white/8 p-4">
         <div className="min-w-0">
@@ -153,7 +138,7 @@ export default function NodeDetailPanel({
               <Icon className="h-3 w-3" />
               {palette.label}
             </span>
-            <span className="font-mono text-xs text-[#22D3EE]">
+            <span className="font-mono text-xs text-[#67E8F9]">
               L{node.startLine}
               {node.endLine && node.endLine !== node.startLine
                 ? `-${node.endLine}`
@@ -178,9 +163,9 @@ export default function NodeDetailPanel({
               type="button"
               onClick={() => onOpenInFiles(node.file)}
               title="Open in full Files editor"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white"
             >
-              <Code2 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <Code2 className="h-3.5 w-3.5 text-[#67E8F9]" />
               Open
             </button>
           )}
@@ -198,7 +183,7 @@ export default function NodeDetailPanel({
       <div className="max-h-44 overflow-y-auto border-b border-white/8 p-4 space-y-3">
         <div>
           <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-400 uppercase">
-            <ArrowDownLeft className="h-3.5 w-3.5 text-[#22D3EE]" />
+            <ArrowDownLeft className="h-3.5 w-3.5 text-[#34D399]" />
             Incoming ({connections.incoming.length})
           </p>
           {connections.incoming.length === 0 ? (
@@ -210,7 +195,7 @@ export default function NodeDetailPanel({
                   key={`in-${edge.id}`}
                   type="button"
                   onClick={() => onSelectNode(target.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-[#7C5CFF]/60 hover:bg-[#7C5CFF]/15"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-[#67E8F9]/60 hover:bg-[#67E8F9]/15"
                 >
                   <span className="text-zinc-500">{edge.type}:</span>
                   <span className="max-w-[140px] truncate">{target.label}</span>
@@ -222,7 +207,7 @@ export default function NodeDetailPanel({
 
         <div>
           <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-400 uppercase">
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#7C5CFF]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#67E8F9]" />
             Outgoing ({connections.outgoing.length})
           </p>
           {connections.outgoing.length === 0 ? (
@@ -234,7 +219,7 @@ export default function NodeDetailPanel({
                   key={`out-${edge.id}`}
                   type="button"
                   onClick={() => onSelectNode(target.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-[#7C5CFF]/60 hover:bg-[#7C5CFF]/15"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-2 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-[#67E8F9]/60 hover:bg-[#67E8F9]/15"
                 >
                   <span className="text-zinc-500">{edge.type}:</span>
                   <span className="max-w-[140px] truncate">{target.label}</span>
@@ -245,11 +230,11 @@ export default function NodeDetailPanel({
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 bg-[#090A0F]">
+      <div className="relative min-h-0 flex-1 bg-[#0B0D0E]">
         {!showCode && (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-400">
-              <Lock className="h-4 w-4 text-[#7C5CFF]" />
+              <Lock className="h-4 w-4 text-[#67E8F9]" />
             </div>
             <p className="mt-3 text-xs font-medium text-zinc-200">
               Source code hidden by owner
@@ -269,7 +254,7 @@ export default function NodeDetailPanel({
 
         {showCode && filePath && isLoadingFile && (
           <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-300">
-            <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
             <span>Loading {filePath}...</span>
           </div>
         )}
@@ -281,7 +266,7 @@ export default function NodeDetailPanel({
             <button
               type="button"
               onClick={() => onLoadFile(filePath)}
-              className="mt-3 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white"
+              className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#101213] hover:bg-[#67E8F9]"
             >
               Retry
             </button>
@@ -295,11 +280,11 @@ export default function NodeDetailPanel({
             language={fileData.language || 'plaintext'}
             value={fileData.content}
             theme="codeatlas-dark"
-            beforeMount={defineDarkTheme}
+            beforeMount={defineCodeAtlasMonacoTheme}
             onMount={handleEditorMount}
             loading={
               <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-400">
-                <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
                 <span>Opening source lines...</span>
               </div>
             }

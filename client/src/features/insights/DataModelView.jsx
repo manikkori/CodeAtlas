@@ -117,19 +117,19 @@ function DataModelInner({
         fontSize: 11,
       },
       labelBgStyle: {
-        fill: '#0E1017',
+        fill: '#0D1012',
         fillOpacity: 0.92,
       },
       labelBgPadding: [6, 3],
       labelBgBorderRadius: 6,
       markerEnd: {
         type: MarkerType.ArrowClosed,
-        color: '#22D3EE',
+        color: '#67E8F9',
         width: 16,
         height: 16,
       },
       style: {
-        stroke: '#22D3EE',
+        stroke: '#67E8F9',
         strokeWidth: 2,
       },
     }));
@@ -145,8 +145,8 @@ function DataModelInner({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Building data model ER diagram...</span>
         </div>
       </div>
@@ -156,8 +156,8 @@ function DataModelInner({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load graph' : 'Analyze project first'}
           </h2>
@@ -168,7 +168,7 @@ function DataModelInner({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] hover:bg-[#67E8F9]"
           >
             {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Run analysis
@@ -181,7 +181,7 @@ function DataModelInner({
   if (modelCount === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
           <Database className="mx-auto h-7 w-7 text-[#FB7185]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             No Mongoose schemas detected
@@ -196,8 +196,8 @@ function DataModelInner({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
-      <div className="flex items-center justify-between border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2 text-xs">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[#0B0D0E]">
+      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D1012]/95 px-4 py-2 text-xs">
         <div className="flex items-center gap-2 text-zinc-300">
           <Database className="h-4 w-4 text-[#FB7185]" />
           <span className="font-medium text-white">Mongoose ER Diagram</span>
@@ -205,7 +205,7 @@ function DataModelInner({
         <div className="flex items-center gap-3 font-mono text-zinc-400">
           <span>{modelCount} models</span>
           <span className="text-zinc-600">|</span>
-          <span className="text-[#22D3EE]">{refCount} ref relations</span>
+          <span className="text-[#67E8F9]">{refCount} ref relations</span>
           <MapExportButtons
             getContainer={() => mapContainerRef.current}
             rfInstance={rfInstance}
@@ -235,7 +235,7 @@ function DataModelInner({
             pannable
             zoomable
             nodeColor={() => '#FB7185'}
-            maskColor="rgba(9, 10, 15, 0.72)"
+            maskColor="rgba(11, 13, 14, 0.75)"
           />
         </ReactFlow>
       </div>

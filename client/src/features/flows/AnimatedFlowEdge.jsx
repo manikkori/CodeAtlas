@@ -3,7 +3,7 @@ import { BaseEdge, getSmoothStepPath } from '@xyflow/react';
 
 /**
  * Custom React Flow edge supporting progressive stroke-dashoffset drawing and
- * request (violet) / response (cyan) SVG getPointAtLength packet animation.
+ * request (cyan) / response (emerald) SVG getPointAtLength packet animation.
  */
 function AnimatedFlowEdge({
   id,
@@ -40,7 +40,7 @@ function AnimatedFlowEdge({
   const reducedMotion = Boolean(data?.reducedMotion);
   const stepKey = data?.stepKey || '';
 
-  const packetColor = activeDirection === 'response' ? '#22D3EE' : '#7C5CFF';
+  const packetColor = activeDirection === 'response' ? '#34D399' : '#67E8F9';
 
   useEffect(() => {
     const pathEl = pathRef.current;
@@ -140,7 +140,7 @@ function AnimatedFlowEdge({
         <path
           d={edgePath}
           fill="none"
-          stroke={data?.lastDirection === 'response' ? '#22D3EE' : '#7C5CFF'}
+          stroke={data?.lastDirection === 'response' ? '#34D399' : '#67E8F9'}
           strokeWidth={2.4}
           strokeOpacity={0.78}
           strokeLinecap="round"

@@ -262,7 +262,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel w-full max-w-xl rounded-2xl p-6 shadow-2xl shadow-black/70"
+            className="qdt-dark-card w-full max-w-xl rounded-2xl p-6 shadow-2xl shadow-black/80"
           >
             <div className="flex items-center justify-between border-b border-white/8 pb-4">
               <div>
@@ -302,7 +302,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                     }}
                     className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm ${
                       active
-                        ? 'bg-[#7C5CFF] text-white shadow-md shadow-[#7C5CFF]/25'
+                        ? 'bg-white text-[#101213] font-semibold shadow-sm'
                         : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
                     } disabled:opacity-60`}
                   >
@@ -327,7 +327,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                 disabled={busy}
                 onChange={(e) => setProjectName(e.target.value)}
                 placeholder="Auto-detected from folder, ZIP, or repo"
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#090A0F]/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0B0D0E] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none"
               />
             </div>
 
@@ -355,11 +355,11 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                   onDrop={handleFolderDrop}
                   className={`flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-9 text-center transition ${
                     isDragging
-                      ? 'border-[#7C5CFF] bg-[#7C5CFF]/10'
+                      ? 'border-[#67E8F9] bg-[#67E8F9]/10'
                       : 'border-white/15 bg-white/2 hover:border-white/25'
                   }`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#67E8F9]/30 bg-[#67E8F9]/12 text-[#67E8F9]">
                     <FolderUp className="h-6 w-6" />
                   </div>
                   <p className="mt-3 text-sm font-medium text-zinc-100">
@@ -376,7 +376,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                     type="button"
                     disabled={busy}
                     onClick={() => folderInputRef.current?.click()}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#7C5CFF]/25 transition hover:bg-[#6D4AFF] disabled:opacity-50"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] shadow-sm transition hover:bg-[#67E8F9] disabled:opacity-50"
                   >
                     <Upload className="h-4 w-4" />
                     Choose folder
@@ -411,11 +411,11 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                   onClick={() => !busy && zipInputRef.current?.click()}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-8 text-center transition ${
                     isDragging
-                      ? 'border-[#7C5CFF] bg-[#7C5CFF]/10'
+                      ? 'border-[#67E8F9] bg-[#67E8F9]/10'
                       : 'border-white/15 bg-white/2 hover:border-white/25'
                   }`}
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#67E8F9]/30 bg-[#67E8F9]/12 text-[#67E8F9]">
                     <FileArchive className="h-5 w-5" />
                   </div>
                   {selectedZipFile ? (
@@ -423,7 +423,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                       <p className="mt-3 font-mono text-sm font-medium text-white">
                         {selectedZipFile.name}
                       </p>
-                      <p className="mt-1 text-xs text-[#22D3EE]">
+                      <p className="mt-1 text-xs text-[#67E8F9]">
                         {formatBytes(selectedZipFile.size)} ready to upload
                       </p>
                     </>
@@ -442,7 +442,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                 <button
                   type="submit"
                   disabled={!selectedZipFile || busy}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Upload className="h-4 w-4" />
                   Upload ZIP archive
@@ -467,7 +467,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
                     placeholder="https://github.com/owner/repo or .../tree/branch"
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#090A0F]/80 px-3.5 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0B0D0E] px-3.5 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none"
                   />
                   <p className="mt-1.5 text-xs text-zinc-500">
                     Public repositories only. Top-level archive directory is stripped
@@ -478,7 +478,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                 <button
                   type="submit"
                   disabled={!githubUrl.trim() || busy}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <GitBranch className="h-4 w-4" />
                   Import from GitHub
@@ -490,7 +490,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
               <div className="glass-panel-subtle mt-5 rounded-xl p-4">
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-2 font-medium text-zinc-200">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#22D3EE]" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#67E8F9]" />
                     {progress.phase === 'scanning' && 'Scanning and filtering folder...'}
                     {progress.phase === 'zipping' &&
                       `Compressing archive (${progress.zipPercent || 0}%)...`}
@@ -509,7 +509,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
                 {(progress.phase === 'zipping' || progress.phase === 'uploading') && (
                   <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/8">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#22D3EE] transition-all duration-150"
+                      className="h-full rounded-full bg-gradient-to-r from-[#5DA7B6] via-[#67E8F9] to-[#34D399] transition-all duration-150"
                       style={{
                         width: `${
                           progress.phase === 'zipping'

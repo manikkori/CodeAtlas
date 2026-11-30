@@ -44,7 +44,7 @@ function methodBadgeStyle(method) {
     case 'DELETE':
       return 'border-rose-400/35 bg-rose-500/12 text-rose-300';
     default:
-      return 'border-[#22D3EE]/35 bg-[#22D3EE]/12 text-[#22D3EE]';
+      return 'border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]';
   }
 }
 
@@ -128,7 +128,7 @@ function ApiMapInner({
         type: 'smoothstep',
         animated: edge.type === 'calls_api' && !reducedMotion,
         style: {
-          stroke: isHighlight ? '#7C5CFF' : styleCfg.stroke,
+          stroke: isHighlight ? '#67E8F9' : styleCfg.stroke,
           strokeWidth: isHighlight ? 2.5 : styleCfg.strokeWidth,
           strokeDasharray: styleCfg.strokeDasharray,
           opacity: selectedEndpointId ? (isHighlight ? 1 : 0.25) : 0.75,
@@ -142,8 +142,8 @@ function ApiMapInner({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Mapping API endpoints...</span>
         </div>
       </div>
@@ -153,8 +153,8 @@ function ApiMapInner({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load graph' : 'Analyze project first'}
           </h2>
@@ -165,7 +165,7 @@ function ApiMapInner({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] hover:bg-[#67E8F9]"
           >
             {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Run analysis
@@ -178,7 +178,7 @@ function ApiMapInner({
   if (endpoints.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
           <Route className="mx-auto h-7 w-7 text-[#34D399]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             No Express routes detected
@@ -192,8 +192,8 @@ function ApiMapInner({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#090A0F]">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
+    <div className="flex min-h-0 flex-1 flex-col bg-[#0B0D0E]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] bg-[#0D1012]/95 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
@@ -203,7 +203,7 @@ function ApiMapInner({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter endpoints, middleware, callers..."
               aria-label="Filter API endpoints"
-              className="w-56 rounded-lg border border-white/10 bg-[#090A0F] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#7C5CFF] focus:outline-none sm:w-64"
+              className="w-56 rounded-lg border border-white/10 bg-[#0B0D0E] py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none sm:w-64"
             />
             {search && (
               <button
@@ -225,7 +225,7 @@ function ApiMapInner({
                 onClick={() => setMethodFilter(m)}
                 className={`rounded-md border px-2 py-1 font-mono text-[11px] transition ${
                   methodFilter === m
-                    ? 'border-[#7C5CFF] bg-[#7C5CFF]/20 text-white'
+                    ? 'border-[#67E8F9] bg-[#67E8F9]/15 text-[#67E8F9]'
                     : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -265,7 +265,7 @@ function ApiMapInner({
               onClick={() => setViewMode(mode.id)}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
                 viewMode === mode.id
-                  ? 'bg-[#7C5CFF] text-white'
+                  ? 'bg-white text-[#101213] font-semibold'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -278,12 +278,12 @@ function ApiMapInner({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden xl:flex-row">
         {(viewMode === 'split' || viewMode === 'table') && (
           <div
-            className={`overflow-auto border-b border-white/8 bg-[#0B0D14] xl:border-r xl:border-b-0 ${
+            className={`overflow-auto border-b border-white/[0.08] bg-[#0B0D0F] xl:border-r xl:border-b-0 ${
               viewMode === 'split' ? 'max-h-[45%] xl:max-h-none xl:w-[54%]' : 'flex-1'
             }`}
           >
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 border-b border-white/8 bg-[#0E1017] text-[11px] font-medium tracking-wide text-zinc-400 uppercase">
+              <thead className="sticky top-0 z-10 border-b border-white/[0.08] bg-[#0D1012] text-[11px] font-medium tracking-wide text-zinc-400 uppercase">
                 <tr>
                   <th className="px-4 py-3">Method</th>
                   <th className="px-4 py-3">Full path</th>
@@ -301,7 +301,7 @@ function ApiMapInner({
                       key={ep.id}
                       onClick={() => setSelectedEndpointId(ep.id)}
                       className={`cursor-pointer transition ${
-                        selected ? 'bg-[#7C5CFF]/12' : 'hover:bg-white/[0.03]'
+                        selected ? 'bg-[#67E8F9]/12' : 'hover:bg-white/[0.03]'
                       }`}
                     >
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -333,7 +333,7 @@ function ApiMapInner({
                             e.stopPropagation();
                             onOpenInFiles?.(ep.file);
                           }}
-                          className="enabled:hover:text-[#22D3EE] enabled:hover:underline disabled:cursor-default"
+                          className="enabled:hover:text-[#67E8F9] enabled:hover:underline disabled:cursor-default"
                         >
                           {ep.path}
                         </button>

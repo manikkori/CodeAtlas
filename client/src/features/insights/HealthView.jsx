@@ -180,7 +180,7 @@ function HealthInner({
           stroke = '#EF4444';
           strokeWidth = 2.2;
         } else if (touchesSelected) {
-          stroke = '#22D3EE';
+          stroke = '#67E8F9';
           strokeWidth = 2;
         }
 
@@ -271,8 +271,8 @@ function HealthInner({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Analyzing codebase health...</span>
         </div>
       </div>
@@ -282,8 +282,8 @@ function HealthInner({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Unable to load graph' : 'Analyze project first'}
           </h2>
@@ -295,7 +295,7 @@ function HealthInner({
             type="button"
             disabled={analyzing}
             onClick={onRunAnalysis}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
           >
             {analyzing ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -312,8 +312,8 @@ function HealthInner({
   if (health.files.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Activity className="mx-auto h-7 w-7 text-[#22D3EE]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Activity className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             No analyzed files found
           </h2>
@@ -330,9 +330,9 @@ function HealthInner({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
       {/* Dependency Graph Canvas */}
-      <div className="relative flex min-h-[270px] flex-1 flex-col bg-[#111322] lg:min-h-0">
+      <div className="relative flex min-h-[270px] flex-1 flex-col bg-[#0B0D0E] lg:min-h-0">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0D1012]/95 px-4 py-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'all', label: `All (${health.summary.totalFiles})` },
@@ -363,7 +363,7 @@ function HealthInner({
                     active
                       ? pill.alert
                         ? 'border border-red-500/45 bg-red-500/20 text-red-200'
-                        : 'border border-[#7C5CFF]/45 bg-[#7C5CFF]/20 text-white'
+                        : 'border border-[#67E8F9]/50 bg-[#67E8F9]/15 text-[#67E8F9]'
                       : 'border border-white/8 bg-white/4 text-zinc-400 hover:bg-white/8 hover:text-zinc-200'
                   }`}
                 >
@@ -381,7 +381,7 @@ function HealthInner({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter file..."
-                className="w-40 rounded-lg border border-white/10 bg-white/5 py-1 pl-7 pr-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-[#7C5CFF]/60 focus:outline-none"
+                className="w-40 rounded-lg border border-white/10 bg-[#0B0D0E] py-1 pl-7 pr-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-[#67E8F9] focus:outline-none"
               />
             </div>
 
@@ -422,7 +422,7 @@ function HealthInner({
         <div ref={mapContainerRef} className="relative min-h-0 flex-1">
           {rfNodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6">
-              <div className="glass-panel rounded-2xl px-6 py-5 text-center">
+              <div className="qdt-dark-card rounded-2xl px-6 py-5 text-center">
                 <p className="text-sm font-medium text-zinc-200">
                   No files match the current filter
                 </p>
@@ -432,7 +432,7 @@ function HealthInner({
                     setFilterMode('all');
                     setSearchQuery('');
                   }}
-                  className="mt-3 rounded-lg bg-[#7C5CFF]/20 px-3 py-1.5 text-xs font-medium text-[#C4B5FD] hover:bg-[#7C5CFF]/30"
+                  className="mt-3 rounded-lg bg-[#67E8F9]/15 px-3 py-1.5 text-xs font-medium text-[#67E8F9] hover:bg-[#67E8F9]/25"
                 >
                   Reset filters
                 </button>
@@ -464,15 +464,15 @@ function HealthInner({
                 nodeColor={(n) =>
                   n.data?.inCycle
                     ? '#EF4444'
-                    : n.data?.tier?.color || '#7C5CFF'
+                    : n.data?.tier?.color || '#67E8F9'
                 }
-                maskColor="rgba(9, 10, 15, 0.72)"
+                maskColor="rgba(11, 13, 14, 0.75)"
               />
             </ReactFlow>
           )}
 
           {/* Legend overlay */}
-          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0D1017]/88 px-3 py-1.5 text-[11px] text-zinc-300 backdrop-blur-md">
+          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0D1012]/90 px-3 py-1.5 text-[11px] text-zinc-300 backdrop-blur-md">
             <span className="font-medium text-zinc-400">Size = LOC</span>
             <span className="text-zinc-600">|</span>
             <span className="inline-flex items-center gap-1">
@@ -495,7 +495,7 @@ function HealthInner({
 
           {/* Selected File Floating Card */}
           {selectedFile && (
-            <div className="glass-panel absolute bottom-3 left-1/2 z-10 flex w-[min(92%,460px)] -translate-x-1/2 items-center justify-between gap-3 rounded-xl px-4 py-2.5">
+            <div className="qdt-dark-card absolute bottom-3 left-1/2 z-10 flex w-[min(92%,460px)] -translate-x-1/2 items-center justify-between gap-3 rounded-xl px-4 py-2.5">
               <div className="min-w-0">
                 <p className="truncate font-mono text-xs font-semibold text-white">
                   {selectedFile.file}
@@ -511,7 +511,7 @@ function HealthInner({
                 <button
                   type="button"
                   onClick={() => onOpenInFiles(selectedFile.file, 1)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#7C5CFF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#6D4AFF]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   Open file
@@ -523,12 +523,12 @@ function HealthInner({
       </div>
 
       {/* Right Diagnostics Panel */}
-      <aside className="flex max-h-[46vh] w-full shrink-0 flex-col border-t border-white/8 bg-[#121526]/95 lg:max-h-none lg:w-96 lg:border-l lg:border-t-0">
+      <aside className="flex max-h-[46vh] w-full shrink-0 flex-col border-t border-white/[0.08] bg-[#0B0D0F] lg:max-h-none lg:w-96 lg:border-l lg:border-t-0">
         {/* Metrics Header */}
-        <div className="border-b border-white/8 px-4 py-3">
+        <div className="border-b border-white/[0.08] px-4 py-3">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Activity className="h-4 w-4 text-[#22D3EE]" />
+              <Activity className="h-4 w-4 text-[#67E8F9]" />
               Codebase Health
             </h2>
             {health.hasEstimatedComplexity && (
@@ -547,7 +547,7 @@ function HealthInner({
             </div>
             <div className="rounded-xl border border-white/8 bg-white/4 px-2.5 py-2">
               <p className="font-mono text-[10px] uppercase text-zinc-500">Avg C</p>
-              <p className="mt-0.5 font-mono text-sm font-semibold text-[#22D3EE]">
+              <p className="mt-0.5 font-mono text-sm font-semibold text-[#67E8F9]">
                 {health.summary.avgComplexity}
               </p>
             </div>
@@ -629,7 +629,7 @@ function HealthInner({
                             type="button"
                             disabled={!onOpenInFiles}
                             onClick={() => onOpenInFiles?.(filePath, 1)}
-                            className="rounded border border-white/10 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300 enabled:hover:border-[#7C5CFF]/50 enabled:hover:text-white disabled:cursor-default"
+                            className="rounded border border-white/10 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300 enabled:hover:border-[#67E8F9]/50 enabled:hover:text-white disabled:cursor-default"
                           >
                             {filePath.split('/').pop()}
                           </button>
@@ -668,7 +668,7 @@ function HealthInner({
                     key={file.id}
                     className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
                       selectedFileId === file.id
-                        ? 'border-[#22D3EE]/50 bg-[#22D3EE]/10'
+                        ? 'border-[#67E8F9]/50 bg-[#67E8F9]/10'
                         : 'border-white/8 bg-white/4 hover:border-white/15'
                     }`}
                   >
@@ -689,7 +689,7 @@ function HealthInner({
                         type="button"
                         onClick={() => onOpenInFiles(file.file, 1)}
                         title="Open in code viewer"
-                        className="shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 hover:border-[#7C5CFF]/50 hover:text-white"
+                        className="shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 hover:border-[#67E8F9]/50 hover:text-white"
                       >
                         <Code2 className="h-3.5 w-3.5" />
                       </button>
@@ -704,7 +704,7 @@ function HealthInner({
           <section>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                <AlertTriangle className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                <AlertTriangle className="h-3.5 w-3.5 text-[#67E8F9]" />
                 Largest files
               </h3>
               <span className="font-mono text-[11px] text-zinc-500">
@@ -720,7 +720,7 @@ function HealthInner({
                     key={file.id}
                     className={`rounded-xl border px-3 py-2 transition ${
                       selectedFileId === file.id
-                        ? 'border-[#22D3EE]/50 bg-[#22D3EE]/10'
+                        ? 'border-[#67E8F9]/50 bg-[#67E8F9]/10'
                         : 'border-white/8 bg-white/4 hover:border-white/15'
                     }`}
                   >

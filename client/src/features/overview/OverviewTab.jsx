@@ -39,8 +39,8 @@ export default function OverviewTab({
   if (loadingGraph) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+        <div className="qdt-dark-card flex items-center gap-3 rounded-2xl px-6 py-4 text-sm text-zinc-300">
+          <Loader2 className="h-4 w-4 animate-spin text-[#67E8F9]" />
           <span>Loading analysis overview...</span>
         </div>
       </div>
@@ -50,8 +50,8 @@ export default function OverviewTab({
   if (!graph) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
-          <Sparkles className="mx-auto h-7 w-7 text-[#7C5CFF]" />
+        <div className="qdt-dark-card w-full max-w-md rounded-2xl p-6 text-center">
+          <Sparkles className="mx-auto h-7 w-7 text-[#67E8F9]" />
           <h2 className="mt-3 text-base font-semibold text-white">
             {graphError ? 'Analysis unavailable' : 'Project not analyzed yet'}
           </h2>
@@ -64,7 +64,7 @@ export default function OverviewTab({
               type="button"
               disabled={analyzing}
               onClick={onRunAnalysis}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#7C5CFF] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#6D4AFF] disabled:opacity-60"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#101213] transition hover:bg-[#67E8F9] disabled:opacity-60"
             >
               {analyzing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -89,35 +89,35 @@ export default function OverviewTab({
       value: stats.totalFiles ?? project?.stats?.fileCount ?? 0,
       sub: `${stats.filesAnalyzed ?? 0} parsed`,
       icon: FileCode2,
-      tone: 'violet',
+      tone: 'cyan',
     },
     {
       label: 'Components',
       value: stats.components ?? 0,
       sub: `${stats.pages ?? 0} routed pages`,
       icon: Boxes,
-      tone: 'violet',
+      tone: 'cyan',
     },
     {
       label: 'Routes',
       value: stats.routes ?? 0,
       sub: `${stats.apiCalls ?? 0} API calls`,
       icon: Route,
-      tone: 'cyan',
+      tone: 'emerald',
     },
     {
       label: 'Models',
       value: stats.models ?? 0,
       sub: `${stats.collections ?? 0} collections`,
       icon: Database,
-      tone: 'cyan',
+      tone: 'emerald',
     },
     {
       label: 'Flows',
       value: stats.flows ?? flows.length,
       sub: 'deterministic traces',
       icon: GitMerge,
-      tone: 'violet',
+      tone: 'cyan',
     },
     {
       label: 'Warnings',
@@ -133,7 +133,7 @@ export default function OverviewTab({
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="font-display text-lg font-semibold text-white">
               Static Analysis Overview
             </h2>
             <p className="mt-0.5 font-mono text-xs text-zinc-400">
@@ -146,10 +146,10 @@ export default function OverviewTab({
               type="button"
               disabled={analyzing}
               onClick={onRunAnalysis}
-              className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#7C5CFF]/50 hover:text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#67E8F9]/50 hover:text-white disabled:opacity-60"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 text-[#22D3EE] ${analyzing ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 text-[#67E8F9] ${analyzing ? 'animate-spin' : ''}`}
               />
               {analyzing ? 'Analyzing...' : 'Re-analyze'}
             </button>
@@ -160,13 +160,11 @@ export default function OverviewTab({
           {statCards.map((card, index) => {
             const Icon = card.icon;
             const iconStyle =
-              card.tone === 'cyan'
-                ? 'border-[#22D3EE]/30 bg-[#22D3EE]/10 text-[#22D3EE]'
-                : card.tone === 'amber'
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                  : card.tone === 'emerald'
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                    : 'border-[#7C5CFF]/30 bg-[#7C5CFF]/15 text-[#7C5CFF]';
+              card.tone === 'amber'
+                ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                : card.tone === 'emerald'
+                  ? 'border-[#34D399]/35 bg-[#34D399]/10 text-[#34D399]'
+                  : 'border-[#67E8F9]/35 bg-[#67E8F9]/12 text-[#67E8F9]';
 
             return (
               <motion.div
@@ -174,7 +172,7 @@ export default function OverviewTab({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: index * 0.03 }}
-                className="glass-panel rounded-2xl p-5"
+                className="qdt-dark-card rounded-2xl p-5"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-zinc-400">
@@ -195,7 +193,7 @@ export default function OverviewTab({
           })}
         </div>
 
-        <section className="glass-panel rounded-2xl p-5 sm:p-6">
+        <section className="qdt-dark-card rounded-2xl p-5 sm:p-6">
           <div className="flex items-center justify-between border-b border-white/8 pb-4">
             <div>
               <h3 className="text-base font-semibold text-white">
@@ -206,7 +204,7 @@ export default function OverviewTab({
                 controllers, models, and collections.
               </p>
             </div>
-            <span className="rounded-full border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-3 py-1 font-mono text-xs text-zinc-200">
+            <span className="rounded-full border border-[#67E8F9]/35 bg-[#67E8F9]/12 px-3 py-1 font-mono text-xs text-[#67E8F9]">
               {flows.length} flows
             </span>
           </div>
@@ -228,14 +226,14 @@ export default function OverviewTab({
                   <li key={flow.id} className="py-4 first:pt-2 last:pb-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-2.5 py-1 font-mono text-xs font-medium text-white">
+                        <span className="rounded-lg border border-[#67E8F9]/35 bg-[#67E8F9]/12 px-2.5 py-1 font-mono text-xs font-medium text-[#67E8F9]">
                           {flow.title}
                         </span>
                         {entryNode?.file && (
                           <button
                             type="button"
                             onClick={() => onOpenFileInCode(entryNode.file)}
-                            className="font-mono text-xs text-zinc-400 underline decoration-white/20 underline-offset-4 transition hover:text-[#22D3EE]"
+                            className="font-mono text-xs text-zinc-400 underline decoration-white/20 underline-offset-4 transition hover:text-[#67E8F9]"
                           >
                             {entryNode.file}
                           </button>
@@ -249,7 +247,7 @@ export default function OverviewTab({
                           <button
                             type="button"
                             onClick={() => onPlayFlow(flow.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#7C5CFF]/45 bg-[#7C5CFF]/15 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#7C5CFF]"
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-[#101213] transition hover:bg-[#67E8F9]"
                           >
                             <Play className="h-3 w-3" />
                             Play
@@ -277,7 +275,7 @@ export default function OverviewTab({
                                 node.file && onOpenFileInCode?.(node.file)
                               }
                               title={`${node.type}: ${node.file}:${node.startLine}`}
-                              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/4 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition enabled:hover:border-[#7C5CFF]/50 enabled:hover:text-white disabled:cursor-default"
+                              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition enabled:hover:border-[#67E8F9]/50 enabled:hover:text-white disabled:cursor-default"
                             >
                               <span className="text-zinc-500">{node.type}:</span>
                               <span>{node.label}</span>
