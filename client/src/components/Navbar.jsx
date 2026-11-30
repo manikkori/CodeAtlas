@@ -4,11 +4,9 @@ import { ArrowRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 const NAV_LINKS = [
-  { label: 'Services', href: '/#capabilities' },
   { label: 'Workflow', href: '/#demo-flow' },
-  { label: 'Insights', href: '/#insights' },
+  { label: 'Features', href: '/#features' },
   { label: 'Live Demo', to: '/s/sample-mern-demo' },
-  { label: 'FAQ', href: '/#faq' },
 ];
 
 /**
