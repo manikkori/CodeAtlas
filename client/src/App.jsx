@@ -35,7 +35,7 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#111322] text-zinc-100">
+      <div className="min-h-screen bg-[#101213] text-zinc-100">
         <ApiAuthBridge />
         <ServerWakeupBanner />
         {!isEmbedRoute && <Navbar />}
