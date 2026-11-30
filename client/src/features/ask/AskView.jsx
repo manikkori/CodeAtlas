@@ -242,7 +242,7 @@ export default function AskView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <aside className="flex w-full shrink-0 flex-col border-b border-white/8 bg-[#0C0E14] lg:w-96 lg:border-r lg:border-b-0">
+      <aside className="flex max-h-[42vh] w-full shrink-0 flex-col border-b border-white/8 bg-[#121526] lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
         <div className="border-b border-white/8 p-4">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#7C5CFF]">

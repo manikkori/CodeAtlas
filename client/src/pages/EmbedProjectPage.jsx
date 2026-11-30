@@ -77,9 +77,9 @@ export default function EmbedProjectPage() {
 
   if (loading) {
     return (
-      <main className="flex h-screen w-screen items-center justify-center bg-[#090A0F] p-4">
+      <main className="flex h-screen w-screen items-center justify-center bg-[#111322] p-4">
         <div className="glass-panel flex items-center gap-3 rounded-xl px-5 py-3 text-xs text-zinc-300">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#7EE6F8]" />
           <span>Loading embedded CodeAtlas map...</span>
         </div>
       </main>
@@ -88,7 +88,7 @@ export default function EmbedProjectPage() {
 
   if (error || !data?.project) {
     return (
-      <main className="flex h-screen w-screen items-center justify-center bg-[#090A0F] p-4">
+      <main className="flex h-screen w-screen items-center justify-center bg-[#111322] p-4">
         <div className="glass-panel max-w-sm rounded-2xl p-6 text-center">
           <AlertCircle className="mx-auto h-6 w-6 text-red-400" />
           <h1 className="mt-2.5 text-sm font-semibold text-white">
@@ -105,7 +105,7 @@ export default function EmbedProjectPage() {
   const { project, graph, tour } = data;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#090A0F]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#111322]">
       {/* Minimal chrome embed bar */}
       <header className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0D1017]/95 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">

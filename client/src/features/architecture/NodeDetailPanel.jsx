@@ -137,7 +137,7 @@ export default function NodeDetailPanel({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 28 }}
       transition={{ duration: 0.2 }}
-      className="glass-panel flex h-full w-full flex-col border-l border-white/10 bg-[#0C0E15]/95 sm:w-[440px] lg:w-[480px]"
+      className="glass-panel fixed inset-x-0 top-16 bottom-0 z-30 flex w-full flex-col border-l border-white/10 bg-[#141729]/97 md:static md:inset-auto md:h-full md:w-[410px] lg:w-[460px]"
     >
       <div className="flex items-start justify-between gap-3 border-b border-white/8 p-4">
         <div className="min-w-0">

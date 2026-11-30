@@ -330,7 +330,7 @@ function HealthInner({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
       {/* Dependency Graph Canvas */}
-      <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
+      <div className="relative flex min-h-[270px] flex-1 flex-col bg-[#111322] lg:min-h-0">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -523,7 +523,7 @@ function HealthInner({
       </div>
 
       {/* Right Diagnostics Panel */}
-      <aside className="flex w-full shrink-0 flex-col border-t border-white/8 bg-[#0C0E15]/95 lg:w-96 lg:border-l lg:border-t-0">
+      <aside className="flex max-h-[46vh] w-full shrink-0 flex-col border-t border-white/8 bg-[#121526]/95 lg:max-h-none lg:w-96 lg:border-l lg:border-t-0">
         {/* Metrics Header */}
         <div className="border-b border-white/8 px-4 py-3">
           <div className="flex items-center justify-between">

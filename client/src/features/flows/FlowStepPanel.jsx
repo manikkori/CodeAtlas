@@ -129,7 +129,7 @@ export default function FlowStepPanel({
       : `${step.file}:${step.startLine}`;
 
   return (
-    <aside className="glass-panel flex h-full w-full flex-col border-l border-white/10 bg-[#0C0E15]/95 sm:w-[420px] lg:w-[460px]">
+    <aside className="glass-panel flex max-h-[45vh] w-full shrink-0 flex-col border-t border-white/10 bg-[#141729]/95 lg:max-h-none lg:h-full lg:w-[420px] lg:border-t-0 lg:border-l xl:w-[460px]">
       <div className="border-b border-white/8 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

@@ -225,7 +225,7 @@ function BlastRadiusInner({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <div className="relative flex min-h-0 flex-1 flex-col bg-[#090A0F]">
+      <div className="relative flex min-h-[270px] flex-1 flex-col bg-[#111322] lg:min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 bg-[#0C0E15]/95 px-4 py-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200">
@@ -315,7 +315,7 @@ function BlastRadiusInner({
         </div>
       </div>
 
-      <aside className="glass-panel flex w-full shrink-0 flex-col border-t border-white/10 bg-[#0C0E15]/95 lg:w-96 lg:border-t-0 lg:border-l">
+      <aside className="glass-panel flex max-h-[46vh] w-full shrink-0 flex-col border-t border-white/10 bg-[#121526]/95 lg:max-h-none lg:w-96 lg:border-t-0 lg:border-l">
         <div className="border-b border-white/8 p-4">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-white">

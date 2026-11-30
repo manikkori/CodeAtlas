@@ -326,7 +326,7 @@ export default function ProjectPage() {
       <main
         aria-busy="true"
         aria-label="Loading project explorer"
-        className="flex h-[calc(100vh-4rem)] flex-col bg-[#090A0F]"
+        className="flex h-[calc(100vh-4rem)] flex-col bg-[#111322]"
       >
         <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1017]/90 px-4 py-3">
           <div className="flex items-center gap-3">

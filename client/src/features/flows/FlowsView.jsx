@@ -153,7 +153,7 @@ export default function FlowsView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-      <aside className="flex w-full shrink-0 flex-col border-b border-white/8 bg-[#0C0E14] md:w-72 md:border-r md:border-b-0">
+      <aside className="flex max-h-[34vh] w-full shrink-0 flex-col border-b border-white/8 bg-[#121526] md:max-h-none md:w-72 md:border-r md:border-b-0">
         <div className="border-b border-white/8 p-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wide text-zinc-200 uppercase">

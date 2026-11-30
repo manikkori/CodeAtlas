@@ -13,7 +13,7 @@ const HAS_VALID_KEY =
 
 function MissingConfigScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#090A0F] px-4 text-zinc-100">
+    <div className="flex min-h-screen items-center justify-center bg-[#111322] px-4 text-zinc-100">
       <div className="glass-panel w-full max-w-lg rounded-2xl p-6">
         <h1 className="text-lg font-semibold text-white">
           Clerk configuration required

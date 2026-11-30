@@ -342,8 +342,8 @@ function FlowPlayerInner({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 overflow-hidden bg-[#090A0F]">
-      <div className="relative min-w-0 flex-1">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#111322] lg:flex-row">
+      <div className="relative min-h-[260px] min-w-0 flex-1 lg:min-h-0">
         <ReactFlow
           nodes={rfNodes}
           edges={rfEdges}
