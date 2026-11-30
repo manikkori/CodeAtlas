@@ -18,7 +18,7 @@ import {
   Radar,
   Route,
 } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import ArchitectureView from '../features/architecture/ArchitectureView';
 import FlowsView from '../features/flows/FlowsView';
 import FlowPlayer from '../features/flows/FlowPlayer';
@@ -44,20 +44,37 @@ const BASE_TABS = [
   { id: 'health', label: 'Health', icon: Activity },
 ];
 
+const VALID_SHARED_TABS = new Set([
+  'overview',
+  'architecture',
+  'flows',
+  'storyboards',
+  'blast',
+  'data-model',
+  'api-map',
+  'health',
+  'files',
+]);
+
 /**
  * Public unauthenticated read-only explorer for shared projects (/s/:shareId).
  */
 export default function SharedProjectPage() {
   const { shareId } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialTabParam = searchParams.get('tab');
+  const initialTourParam = searchParams.get('tour') === '1';
 
   const [sharePayload, setSharePayload] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [activeTab, setActiveTab] = useState('architecture');
+  const [activeTab, setActiveTab] = useState(
+    initialTabParam && VALID_SHARED_TABS.has(initialTabParam) ? initialTabParam : 'architecture'
+  );
   const [requestedFlowId, setRequestedFlowId] = useState('');
   const [selectedBoardIndex, setSelectedBoardIndex] = useState(0);
-  const [tourOpen, setTourOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(initialTourParam);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [openTabs, setOpenTabs] = useState([]);
